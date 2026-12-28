@@ -18,7 +18,7 @@ const PODERES = {
   rubi: {
     // Llamada en espera: ondas de teléfono que no paran de sonar
     especial(f) {
-      J.proj.push({ tipo: 'onda', duenyo: f, x: f.x + f.mira * 26, y: f.y - 90 * f.s, vx: f.mira * 3.8, vy: 0, g: 0, r: 14, r0: 30, dmg: 6, stun: 26, emp: 5, vida: 50, txt: '¡RING!', cols: ['#ffffff', '#c8f0ff', '#6ac0ff', '#2a8ad0', '#0a4a8a'] });
+      J.proj.push({ tipo: 'onda', duenyo: f, x: f.x + f.mira * 26, y: f.y - 90 * f.s, vx: f.mira * 3.8, vy: 0, g: 0, r: 14, r0: 24, dmg: 3.5, stun: 16, emp: 3, vida: 50, txt: '¡RING!', cols: ['#ffffff', '#c8f0ff', '#6ac0ff', '#2a8ad0', '#0a4a8a'] });
       texto('¡SU LLAMADA ES IMPORTANTE!', f.x, f.y - 136 * f.s, '#6ac0ff', 2);
     },
     // Invasión marciana: le encantan los videojuegos. Bajan marcianitos en formación y se lanzan en picado
