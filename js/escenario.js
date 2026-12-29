@@ -17,6 +17,7 @@ const ESCENARIOS = [
   { id: 'suay', nombre: 'EL SUAY' },
   { id: 'penyarronya', nombre: 'PEÑARRONYA' },
   { id: 'jo', nombre: 'JO BAR' },
+  { id: 'lebon', nombre: 'LEBON' },
 ];
 
 const Escenario = (() => {
@@ -549,6 +550,7 @@ const Escenario = (() => {
       else if (ESCENARIOS[i].id === 'localito' || ESCENARIOS[i].id === 'suay') construyeTumbables(ESCENARIOS[i].id);
       else if (ESCENARIOS[i].id === 'tienda') construyeTienda();
       else if (ESCENARIOS[i].id === 'jo') { capas.push({ c: cargaFondo('jo.png'), w: MUNDO, f: 1, fondo: '#e8a858', jo: true }); jo.cuerpo = cargaFondo('jo_sinbrazo.png'); hazJarra(); }
+      else if (ESCENARIOS[i].id === 'lebon') capas.push({ c: cargaFondo('lebon.png'), w: MUNDO, f: 1, fondo: '#a8c8e8' });
       else if (ESCENARIOS[i].id === 'penyarronya') capas.push({ c: cargaFondo('penyarronya.png'), w: MUNDO, f: 1, fondo: '#8ac0f0', campana: true });
       else construyePaca();
       hechos[i] = { capas, nubes };
