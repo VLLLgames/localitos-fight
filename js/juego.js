@@ -188,7 +188,7 @@ class Luchador {
       }
       case 'especial':
         this.vx = 0;
-        if (this.t === 8) PODERES[this.p.id].especial(this);
+        if (this.t === (this.p.id === 'ximo' ? 1 : 8)) PODERES[this.p.id].especial(this);   // Ximo empieza ya: su estado 'diario' tiene su propia preparación
         if (this.t >= Math.round(24 * this.p.rapidez) + 6) this.cambia('quieto');
         break;
       case 'super':
@@ -376,13 +376,13 @@ class Luchador {
       case 'diario': { // Ximo: pide el diario de clase con la mano abierta y, como no se lo dan, tira el pupitre
         this.vx = 0; this.mira = Math.sign(rival.x - this.x) || this.mira;
         if (this.t === 1) texto(pick(['¡EL DIARIO!', '¡¿Y EL DIARIO?!', '¡EL DIARIO DE CLASE!']), this.x, this.y - 205 * this.s, "#9ad0ff", 2);
-        if (this.t === 16) { this.pupi = { tipo: 'pupitre', duenyo: this, x: 0, y: 0, vx: 0, vy: 0, g: 0, r: 24, dmg: 8, stun: 26, txt: '¡PUPITRAZO!' }; J.proj.push(this.pupi); }
-        if (this.pupi && this.t < 30) { this.pupi.x = this.x; this.pupi.y = this.y - 152 * this.s; this.pupi.vx = this.pupi.vy = 0; }   // lo sostiene por encima de la cabeza
-        if (this.t === 30 && this.pupi) {
+        if (this.t === 5) { this.pupi = { tipo: 'pupitre', duenyo: this, x: 0, y: 0, vx: 0, vy: 0, g: 0, r: 24, dmg: 8, stun: 26, txt: '¡PUPITRAZO!' }; J.proj.push(this.pupi); }
+        if (this.pupi && this.t < 12) { this.pupi.x = this.x; this.pupi.y = this.y - 152 * this.s; this.pupi.vx = this.pupi.vy = 0; }   // lo sostiene por encima de la cabeza
+        if (this.t === 12 && this.pupi) {
           Object.assign(this.pupi, { x: this.x + this.mira * 20, vx: this.mira * 6.2, vy: -2.6, g: 0.13 }); this.pupi = null;
           texto('¡PUES TOMA PUPITRE!', this.x, this.y - 150 * this.s, '#5aa86a', 2);
         }
-        if (this.t >= 46) this.cambia('quieto');
+        if (this.t >= 26) this.cambia('quieto');
         break;
       }
       case 'oral': { // Ximo: examen oral. El rival se queda clavado, preguntas de historia, la firma con lupa y un cero
@@ -643,7 +643,7 @@ class Luchador {
       }
       case 'diario': {
         const de = (n, alt) => (deIA(p, n) ? [n, 0] : alt);
-        return this.t < 16 ? de('ximPide', ['lanza', 0]) : this.t < 30 ? ['gana', 0] : ['lanza', 1];
+        return this.t < 5 ? de('ximPide', ['lanza', 0]) : this.t < 12 ? ['gana', 0] : ['lanza', 1];
       }
       case 'oral': {
         const de = (n, alt) => (deIA(p, n) ? [n, 0] : alt);
