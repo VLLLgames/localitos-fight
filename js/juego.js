@@ -11,12 +11,13 @@ const G = 0.4, MINX = 14, MAXX = MUNDO - 14;
 const SALTO_EXTRA = 1.12;   // todos saltan un poco más que su valor de la ficha
 // el modo batalla (pequeños contra mayores) solo aparece si hay personajes en los dos equipos
 const HAY_BATALLA = PERSONAJES.some(p => p.pequeno) && PERSONAJES.some(p => !p.pequeno);
-const OPCIONES = () => (HAY_BATALLA ? 4 : 2);
+const OPCIONES = () => (HAY_BATALLA ? 4 : 2) + 1;   // la última es la carrera
+const OPC_CARRERA = () => OPCIONES() - 1;
 const SEL_COLS = 6;
 // Rejilla de elegir: los normales arriba y una fila especial abajo (los secretos y los que vendrán).
 // s.i sigue siendo el índice en PERSONAJES; los huecos de "próximamente" van detrás (PERSONAJES.length + k)
-const NORMALES = PERSONAJES.map((p, i) => i).filter(i => !PERSONAJES[i].secreto);
-const ESPECIALES = [...PERSONAJES.map((p, i) => i).filter(i => PERSONAJES[i].secreto), ...BLOQUEADOS.map((n, k) => PERSONAJES.length + k)];
+const NORMALES = PERSONAJES.map((p, i) => i).filter(i => !PERSONAJES[i].secreto && !PERSONAJES[i].oculto);   // los ocultos (Oskita) solo salen en la carrera
+const ESPECIALES = [...PERSONAJES.map((p, i) => i).filter(i => PERSONAJES[i].secreto && !PERSONAJES[i].oculto), ...BLOQUEADOS.map((n, k) => PERSONAJES.length + k)];
 const ORDEN_SEL = [...NORMALES, ...ESPECIALES];
 const FILAS_NORMALES = Math.ceil(NORMALES.length / SEL_COLS);
 function casilla(i) {   // [columna (puede ser fraccionaria para centrar), fila]
@@ -34,7 +35,38 @@ const Desbloqueo = {
   abierto(p) { return this.forzado || this.faltan(p) === 0; },
   forzado: false,
 };
-const disponible = i => i < PERSONAJES.length && (!PERSONAJES[i].secreto || Desbloqueo.abierto(PERSONAJES[i]));
+const disponible = i => i < PERSONAJES.length && !PERSONAJES[i].oculto && (!PERSONAJES[i].secreto || Desbloqueo.abierto(PERSONAJES[i]));
+
+// Carrera (1 jugador): contra todos los demás uno detrás de otro, en orden al azar. Al final Miquel del Poble,
+// El Poti y, sin avisar, Oskita convertido en monstruo (más grande, aguanta más y pega más)
+const Carrera = {
+  FINAL: ['miquel', 'poti', 'oskita'],
+  empieza() {
+    const yo = PERSONAJES[J.sel[0].i].id;
+    const resto = PERSONAJES.map((p, i) => i).filter(i => !PERSONAJES[i].secreto && !PERSONAJES[i].oculto && PERSONAJES[i].id !== yo);
+    for (let k = resto.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [resto[k], resto[j]] = [resto[j], resto[k]]; }
+    const fin = this.FINAL.filter(id => id !== yo).map(id => PERSONAJES.findIndex(p => p.id === id)).filter(i => i >= 0);
+    J.car = { lista: [...resto, ...fin], n: 0, esc: -1 };
+    this.siguiente();
+  },
+  get rival() { return J.car.lista[J.car.n]; },
+  get ultimo() { return J.car.n === J.car.lista.length - 1; },
+  jefe() { return J.tipo === 'carrera' && J.car && PERSONAJES[this.rival].id === 'oskita'; },
+  siguiente() {
+    J.sel[1] = { i: this.rival, ok: true };
+    let e; do e = Math.floor(Math.random() * ESCENARIOS.length); while (ESCENARIOS.length > 1 && e === J.car.esc);
+    J.car.esc = J.escenario = e; Escenario.elige(e);
+    vaA('vs'); SONIDO.voz();
+  },
+  // tras la pantalla final: si ha ganado, al siguiente; si ha perdido, otra vez el mismo
+  tras() {
+    const gano = J.victorias[0] >= 2;
+    if (gano && this.ultimo) { J.car = null; J.tipo = 'libre'; vaA('titulo'); return; }
+    if (gano) J.car.n++;
+    this.siguiente();
+  },
+  monstruo(p) { return Object.assign({}, p, { escala: 1.3, aguante: 1.7, jefe: true, fuerza: (p.fuerza || 1) * 1.2, apodo: 'EL MONSTRUO FINAL' }); },
+};
 const ESC_COLS = 3;   // columnas de la rejilla de elegir escenario   // columnas de la rejilla de elegir luchador
 
 const ATAQUES = {
@@ -122,6 +154,7 @@ class Luchador {
   }
 
   actualiza(inp, rival) {
+    if (this.p.jefe && J.frames % 2 === 0) J.part.push({ x: this.x + (Math.random() - 0.5) * 60 * this.s, y: this.y - Math.random() * this.alto, vx: (Math.random() - 0.5) * 0.6, vy: -0.8 - Math.random(), vida: 26, col: pick(['#3a0a14', '#7a1020', '#c0182a', '#1a0a10']), tam: 3 });   // aura del monstruo final
     this.t++; this.tAnim++;
     if (this.cdEsp > 0) this.cdEsp--;
     if (this.flash > 0) this.flash--;
@@ -575,6 +608,7 @@ function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 const ARMADURA = ['farola', 'pollo', 'borracho', 'escopeta', 'after'];
 function golpear(a, d, dmg, stun, emp, op = {}) {
   if (d.estado === 'ko' || J.fase !== 'pelea' || d.invisible > 0) return false;
+  if (d.p.aguante) dmg /= d.p.aguante;   // el monstruo final de la carrera aguanta más
   const dir = Math.sign(d.x - op.origen) || a.mira;
   const hx = op.x ?? d.x - dir * 8, hy = op.y ?? d.y - 60 * d.s;
   caeHiedra(Math.min(0.04, 0.006 + dmg * 0.0012));   // cada golpe arranca hiedra en Ribarroja
@@ -997,7 +1031,7 @@ class CPU {
 //  Flujo de la partida
 // ---------------------------------------------------------------------
 function empiezaPartida() {
-  const p0 = PERSONAJES[J.sel[0].i], p1 = PERSONAJES[J.sel[1].i];
+  const p0 = PERSONAJES[J.sel[0].i], p1 = Carrera.jefe() ? Carrera.monstruo(PERSONAJES[J.sel[1].i]) : PERSONAJES[J.sel[1].i];
   J.luch = [new Luchador(p0, 0, J.demo === 'pelea' || J.auto), new Luchador(p1, 1, J.modo === 1)];
   J.victorias = [0, 0]; J.ronda = 1; J.cristales = 0; J.cristalRoto = false; J.persianaAviso = false;
   Escenario.avance = 0;   // Ribarroja empieza con la hiedra entera
@@ -1009,7 +1043,7 @@ function empiezaRonda() {
   J.proj = []; J.clones = []; J.part = []; J.textos = []; J.chispas = []; J.polvo = []; J.carteles = []; J.ondas = []; J.flash = null; J.bolas = []; J.disco = null; J.cajas = []; J.cajaT = 240;
   J.tiempo = 60; J.fase = 'intro'; J.faseT = 0; J.ganador = -1; J.superFlash = null; J.parada = 0; J.fatal = null;
   J.cam = (MUNDO - ANCHO) / 2;
-  anuncio(J.tipo === 'batalla' ? `COMBATE ${J.bat.combate}` : `RONDA ${J.ronda}`);
+  anuncio(J.tipo === 'batalla' ? `COMBATE ${J.bat.combate}` : Carrera.jefe() && J.ronda === 1 ? '¡EL MONSTRUO FINAL!' : `RONDA ${J.ronda}`);
   SONIDO.voz();
 }
 function vaA(fase) { J.fase = fase; J.faseT = 0; }
@@ -1034,7 +1068,8 @@ function paso() {
       if (confirmar()) {
         J.sel = [{ i: 0, ok: false }, { i: Math.min(1, PERSONAJES.length - 1), ok: false }];
         SONIDO.ok();
-        if (J.menuSel < 2) { J.tipo = 'libre'; J.modo = J.menuSel + 1; vaA('select'); J.selPaso = 0; }   // lucha libre
+        if (J.menuSel === OPC_CARRERA()) { J.tipo = 'carrera'; J.modo = 1; J.car = null; vaA('select'); J.selPaso = 0; }   // carrera
+        else if (J.menuSel < 2) { J.tipo = 'libre'; J.modo = J.menuSel + 1; vaA('select'); J.selPaso = 0; }   // lucha libre
         else Batalla.inicia(J.menuSel - 1);                                                            // batalla
       }
       break;
@@ -1097,7 +1132,8 @@ function paso() {
       break;
     case 'final':
       J.luch.forEach(l => l.actualiza(NADA, rivalDe(l)));
-      if (J.faseT > 60 && confirmar()) { vaA('select'); J.selPaso = 0; J.sel.forEach(s => s.ok = false); SONIDO.ok(); }
+      if (J.tipo === 'carrera' && J.faseT > 60 && pulsadas.has('Escape')) { J.car = null; J.tipo = 'libre'; vaA('titulo'); break; }
+      if (J.faseT > 60 && confirmar()) { if (J.tipo === 'carrera') { SONIDO.ok(); Carrera.tras(); break; } vaA('select'); J.selPaso = 0; J.sel.forEach(s => s.ok = false); SONIDO.ok(); }
       break;
   }
   actualizaEfectos();
@@ -1201,6 +1237,7 @@ function pasoSeleccion() {
     mueve(s, m);
     if ((m.punP || pulsadas.has('Enter') || pulsadas.has('Space')) && valida(s)) {
       s.ok = true; SONIDO.ok();
+      if (J.selPaso === 0 && J.tipo === 'carrera') { Carrera.empieza(); return; }   // en la carrera los rivales vienen solos
       if (J.selPaso === 0) { J.selPaso = 1; J.sel[1].ok = false; }
     }
     if (m.patP || pulsadas.has('Backspace') || pulsadas.has('Escape')) {
@@ -1245,6 +1282,7 @@ function dibujaLuchador(g, f, cam, alfa = 1) {
   if (f.invisible > 0) alfa *= f.invisible < 45 && f.invisible % 6 < 3 ? 0.5 : 0.08;
   g.save();
   g.globalAlpha = alfa;
+  if (f.p.jefe) { g.translate(x, y); g.scale(f.s, f.s); g.translate(-x, -y); }   // el monstruo final de la carrera, más grande
   // Edgar disfrazado de pollo gigante, con su cara asomando por el hueco
   if (f.estado === 'pollo' && f.t > 2) {
     const andando = Math.abs(f.vx) > 0.5, pc = HD.pollo(andando ? Math.floor(f.t / 5) % 2 : 0);
@@ -1713,8 +1751,10 @@ function dibujaTitulo(g) {
   escribe(g, 'FIGHT', ANCHO / 2, 76, { esc: 5, col: DEGRADADO.oro, alinea: 'centro', sombra: true });
   escribe(g, 'LUCHA LIBRE', ANCHO / 2, 122, { col: '#ff9f1c', alinea: 'centro' });
   if (HAY_BATALLA) escribe(g, 'BATALLA: PEQUEÑOS CONTRA MAYORES', ANCHO / 2, 166, { col: '#ff9f1c', alinea: 'centro' });
-  ['1 JUGADOR', '2 JUGADORES', '1 JUGADOR', '2 JUGADORES'].slice(0, OPCIONES()).forEach((t, i) => {
-    const sel = J.menuSel === i, y = 134 + i * 14 + (i >= 2 ? 16 : 0);
+  const yCar = HAY_BATALLA ? 214 : 166;
+  escribe(g, 'CARRERA: CONTRA TODOS', ANCHO / 2, yCar, { col: '#ff9f1c', alinea: 'centro' });
+  [...['1 JUGADOR', '2 JUGADORES', '1 JUGADOR', '2 JUGADORES'].slice(0, OPCIONES() - 1), '1 JUGADOR'].forEach((t, i) => {
+    const sel = J.menuSel === i, y = i === OPC_CARRERA() ? yCar + 12 : 134 + i * 14 + (i >= 2 ? 16 : 0);
     escribe(g, t, ANCHO / 2, y, { col: sel ? '#ffffff' : '#7a7a9a', alinea: 'centro' });
     if (sel && J.frames % 30 < 20) escribe(g, '▶', ANCHO / 2 - anchoTexto(t, 1) / 2 - 10, y, { col: '#ffe066' });
   });
@@ -1877,6 +1917,10 @@ function dibujaVS(g) {
   const e = Math.max(6, 14 - Math.floor(J.faseT / 2));
   escribe(g, ESCENARIOS[J.escenario].nombre, ANCHO / 2, 12, { col: '#ffffff', alinea: 'centro', sombra: true });
   escribe(g, 'VS', ANCHO / 2, 100 - e * 3, { esc: e, col: DEGRADADO.oro, alinea: 'centro', sombra: true });
+  if (J.tipo === 'carrera' && J.car) {
+    if (Carrera.jefe()) { if (J.frames % 20 < 14) escribe(g, '¡UN MONSTRUO SE ACERCA!', ANCHO / 2, 30, { esc: 2, col: '#ff3a3a', alinea: 'centro', sombra: true }); }
+    else escribe(g, `CARRERA · COMBATE ${J.car.n + 1}`, ANCHO / 2, 30, { col: '#ffe066', alinea: 'centro', sombra: true });
+  }
 }
 
 function dibujaFinal(g) {
@@ -1894,7 +1938,15 @@ function dibujaFinal(g) {
     rect(g, 0, 221, ANCHO, 22, '#2a1a08'); rect(g, 0, 221, ANCHO, 2, '#ffd23f'); rect(g, 0, 241, ANCHO, 2, '#ffd23f');
     if (J.frames % 30 < 22) escribe(g, `¡NUEVO LUCHADOR DESBLOQUEADO: ${sec ? sec.nombre : ''}!`, ANCHO / 2, 227, { col: DEGRADADO.oro, alinea: 'centro', sombra: true });
   }
-  if (J.faseT > 60 && J.frames % 60 < 40) escribe(g, PULSA() + ' PARA JUGAR OTRA VEZ', ANCHO / 2, 250, { col: '#9be564', alinea: 'centro' });
+  let pie = ' PARA JUGAR OTRA VEZ';
+  if (J.tipo === 'carrera' && J.car) {
+    const gano = i === 0;
+    pie = !gano ? ' PARA REINTENTAR' : Carrera.ultimo ? ' PARA VOLVER AL MENÚ' : ' PARA EL SIGUIENTE COMBATE';
+    const t = !gano ? 'HAS CAÍDO EN LA CARRERA' : Carrera.ultimo ? '¡HAS GANADO LA CARRERA!' : `COMBATE ${J.car.n + 1} SUPERADO`;
+    rect(g, 0, 221, ANCHO, 22, '#2a1a08'); rect(g, 0, 221, ANCHO, 2, '#ffd23f'); rect(g, 0, 241, ANCHO, 2, '#ffd23f');
+    escribe(g, t, ANCHO / 2, 227, { col: gano ? DEGRADADO.oro : '#ff6a5a', alinea: 'centro', sombra: true });
+  }
+  if (J.faseT > 60 && J.frames % 60 < 40) escribe(g, PULSA() + pie, ANCHO / 2, 250, { col: '#9be564', alinea: 'centro' });
 }
 
 function dibuja() {

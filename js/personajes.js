@@ -205,7 +205,7 @@ const PERSONAJES = [
     tema: 'gris',
   },
   {
-    id: 'oskita', nombre: 'OSKITA', apodo: 'EL DEL AFTER',
+    id: 'oskita', oculto: true, nombre: 'OSKITA', apodo: 'EL DEL AFTER',
     escala: 1.0, velocidad: 2.4, salto: 7.8, fuerza: 1.05, rapidez: 0.9,
     nervioso: false, trepa: false,
     ropa: { tipo: 'camiseta', camisa: ['#0e0e12', '#1e1e24', '#2e2e36'], raya: '#e8e8e8', pantalon: ['#1a2a4a', '#2a4070', '#3a5a9a'], piel: ['#c48460', '#eeb088', '#ffd4b0'], zapato: ['#0e0e10', '#2a2a2e'], mangaLarga: false, pantalonLargo: true },
