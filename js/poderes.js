@@ -191,6 +191,12 @@ const PODERES = {
     // Pollo gigante: se disfraza de pollo y va a picotazos
     super(f) { f.cambia('pollo'); },
   },
+  ximo: {
+    // ¡El diario!: pide el diario de clase y, como nadie se lo da, tira un pupitre verde
+    especial(f) { f.cambia('diario'); },
+    // ¡Examen oral!: deja al rival clavado, le hace preguntas de historia, le analiza la firma y le pone un cero
+    super(f) { f.cambia('oral'); },
+  },
   oskita: {
     // Cuartas: tira dos bloques de cuarta (ladrillos marrones) en parábola
     especial(f) {

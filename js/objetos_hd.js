@@ -897,6 +897,14 @@ const HD = (() => {
       contorno(c);
     });
   };
+  // Ximo: el pupitre verde de clase (tablero verde, cajón y patas de hierro)
+  const pupitre = () => hecho('pupitre', 72, 52, (g, w, h, c) => {
+    rect(g, 8, 12, 4, 39, '#5a5a66'); rect(g, 60, 12, 4, 39, '#5a5a66'); rect(g, 9, 12, 1, 39, '#9c9cac'); rect(g, 61, 12, 1, 39, '#9c9cac');
+    rect(g, 8, 42, 56, 3, '#5a5a66'); rect(g, 8, 42, 56, 1, '#9c9cac');
+    rect(g, 14, 12, 44, 13, '#b8ae98'); rect(g, 14, 22, 44, 3, '#8a826e');
+    rect(g, 1, 4, 70, 10, '#2e7a3e'); rect(g, 1, 4, 70, 3, '#5aa86a'); rect(g, 1, 12, 70, 3, '#c8a46a');
+    contorno(c);
+  });
   // Oskita: la cuarta, un bloque de obra marrón rectangular (ladrillo de cuarta)
   const cuarta = () => hecho('cuarta', 34, 16, (g, w, h, c) => {
     rect(g, 1, 1, 32, 14, '#4a2a14');   // rectángulo marrón oscuro liso, sin textura
@@ -911,7 +919,7 @@ const HD = (() => {
 
   const esferaGrande = () => esfera(3.2);
 
-  return { cuarta, lata, trasto, pez, escopeta, perdigon, cartelLim, numeroTel, piedra, farola, blabla, patrulla, comida, pollo, seVende, botellin,
+  return { pupitre, cuarta, lata, trasto, pez, escopeta, perdigon, cartelLim, numeroTel, piedra, farola, blabla, patrulla, comida, pollo, seVende, botellin,
     cerdito, marciano, insta, gafasNat, bici, zapatilla, esferaGrande, balon, llave, ascensor, sushi, demolicion, esfera, pintura, rodillo, camion, monitor, pesa, casco, moto, gondolero, arcoiris, rotulador, bolaFuegoHD, formula1, caja, aceituna, bloque, tnt, olla, garbanzo, tocino, ajedrez, trompetilla, fanta, marisco, chupito, culo, nota, ampli, cerbatana, dardo, paella, verdura, coca, manchaChoco, porro, alfombra,
     patin, radio, notaColor, estrella, bolaDisco, pico };
 })();

@@ -353,6 +353,39 @@ class Luchador {
         if (this.t >= 170) this.cambia('quieto');
         break;
       }
+      case 'diario': { // Ximo: pide el diario de clase con la mano abierta y, como no se lo dan, tira el pupitre
+        this.vx = 0; this.mira = Math.sign(rival.x - this.x) || this.mira;
+        if (this.t === 1) texto(pick(['¡EL DIARIO!', '¡¿Y EL DIARIO?!', '¡EL DIARIO DE CLASE!']), this.x, this.y - 205 * this.s, "#9ad0ff", 2);
+        if (this.t === 16) { this.pupi = { tipo: 'pupitre', duenyo: this, x: 0, y: 0, vx: 0, vy: 0, g: 0, r: 24, dmg: 8, stun: 26, txt: '¡PUPITRAZO!' }; J.proj.push(this.pupi); }
+        if (this.pupi && this.t < 30) { this.pupi.x = this.x; this.pupi.y = this.y - 152 * this.s; this.pupi.vx = this.pupi.vy = 0; }   // lo sostiene por encima de la cabeza
+        if (this.t === 30 && this.pupi) {
+          Object.assign(this.pupi, { x: this.x + this.mira * 20, vx: this.mira * 6.2, vy: -2.6, g: 0.13 }); this.pupi = null;
+          texto('¡PUES TOMA PUPITRE!', this.x, this.y - 150 * this.s, '#5aa86a', 2);
+        }
+        if (this.t >= 46) this.cambia('quieto');
+        break;
+      }
+      case 'oral': { // Ximo: examen oral. El rival se queda clavado, preguntas de historia, la firma con lupa y un cero
+        this.vx = 0; this.mira = Math.sign(rival.x - this.x) || this.mira;
+        if (this.t === 1) { texto('¡EXAMEN ORAL!', this.x, this.y - 160, '#9ad0ff', 5); destello('#ffffff', 8); onda(this.x, this.y - 110, 160, '#9ad0ff', 5, 6); J.temblor = 12; this.oralX = rival.x; this.oralP = [...XIMO_PREGUNTAS].sort(() => Math.random() - 0.5); }
+        if (rival.estado !== 'ko' && this.t < 205) { rival.x = this.oralX; rival.vx = 0; }   // ni se mueve: está examinándose
+        const q = Math.floor((this.t - 20) / 34);
+        if (this.t >= 20 && q < 4 && (this.t - 20) % 34 === 0) texto(this.oralP[q], (this.x + rival.x) / 2, this.y - 190, '#ffffff', 2);
+        if (this.t >= 20 && q < 4 && (this.t - 20) % 34 === 22) {
+          golpear(this, rival, 4, 40, 0.2, { origen: this.x, area: true, energia: 0, x: rival.x, y: rival.y - 70 * rival.s });
+          texto(pick(['¡MAL!', '¡SUSPENSO!', '¡NI IDEA!', '¡A LA CALLE!']), rival.x, rival.y - rival.alto - 10, '#ff5a5a', 3); J.temblor = 8;
+          chispasSueltas(rival.x, rival.y - 70, ['#ffffff', '#9ad0ff', '#ff5a5a'], 24, 4, 2);
+        }
+        if (this.t === 160) texto('ANALIZANDO TU FIRMA...', this.x, this.y - 170, '#ffe070', 2);
+        if (this.t === 184) texto('¡ESTA FIRMA NO ES TUYA!', (this.x + rival.x) / 2, this.y - 200, '#ffe070', 2);
+        if (this.t === 200) {
+          golpear(this, rival, 12, 50, 10, { origen: this.x, area: true, energia: 0, x: rival.x, y: rival.y - 60 * rival.s, lanza: true });
+          texto('0', rival.x, rival.y - rival.alto - 40, '#ff3a3a', 9); texto('¡UN CERO!', this.x, this.y - 190, '#ff3a3a', 3);
+          destello('#ff3a3a', 10); onda(rival.x, rival.y - 60, 140, '#ff3a3a', 6, 6); J.temblor = 20;
+        }
+        if (this.t > 230) this.cambia('quieto');
+        break;
+      }
       case 'after': { // Oskita: grita ¡AFTER!, corre a por el rival, lo agarra y le da cabezazos en la entrepierna
         this.mira = Math.sign(rival.x - this.x) || this.mira;
         if (this.t === 1) { texto('¡AFTER!', this.x, this.y - 160, '#ffd23f', 5); destello('#ffd23f', 8); onda(this.x, this.y - 110, 160, '#ffd23f', 5, 6); J.temblor = 14; this.agarra = 0; }
@@ -515,6 +548,7 @@ class Luchador {
   }
 
   cambia(e, mantener) {
+    if (this.pupi) { this.pupi.g = 0.2; this.pupi = null; }   // si le pegan a Ximo con el pupitre en alto, se le cae
     if (mantener && this.estado === e) return;
     this.estado = e; this.t = 0;
   }
@@ -579,6 +613,17 @@ class Luchador {
       case 'f1': return ['gana', Math.floor(this.t / 10) % 2];
       case 'moto': return ['gana', Math.floor(this.t / 10) % 2];
       case 'masaje': return ['punyo', this.t % 12 < 6 ? 1 : 3];
+      case 'diario': {
+        const de = (n, alt) => (deIA(p, n) ? [n, 0] : alt);
+        return this.t < 16 ? de('ximPide', ['lanza', 0]) : this.t < 30 ? ['gana', 0] : ['lanza', 1];
+      }
+      case 'oral': {
+        const de = (n, alt) => (deIA(p, n) ? [n, 0] : alt);
+        if (this.t < 20) return de('ximPide', ['gana', 0]);
+        if (this.t < 156) return (this.t - 20) % 34 < 22 ? de('ximSenala', ['punyo', 1]) : de('ximPide', ['quieto', 0]);
+        if (this.t < 200) return de('ximLupa', ['quieto', 0]);
+        return de('ximSenala', ['punyo', 1]);
+      }
       case 'after': {   // poses dibujadas de Oskita si las tiene (oskGrita, oskAgarra, oskCabezazo); si no, las normales
         const de = (n, alt) => (deIA(p, n) ? [n, 0] : alt);
         if (this.t < 34) return de('oskGrita', ['gana', 0]);
@@ -605,7 +650,8 @@ function choca(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + 
 function rivalDe(f) { return J.luch[0] === f ? J.luch[1] : J.luch[0]; }
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 
-const ARMADURA = ['farola', 'pollo', 'borracho', 'escopeta', 'after'];
+const ARMADURA = ['farola', 'pollo', 'borracho', 'escopeta', 'after', 'oral'];
+const XIMO_PREGUNTAS = ['¿AÑO DE LA BATALLA DE LEPANTO?', '¿QUIÉN ERA FELIPE II?', '¿CAUSAS DE LA REVOLUCIÓN FRANCESA?', '¿QUÉ PASÓ EL 2 DE MAYO DE 1808?', '¿QUIÉN FUE JAIME I?', '¿CUÁNDO CAYÓ ROMA?', '¿Y LOS REYES CATÓLICOS?'];
 function golpear(a, d, dmg, stun, emp, op = {}) {
   if (d.estado === 'ko' || J.fase !== 'pelea' || d.invisible > 0) return false;
   if (d.p.aguante) dmg /= d.p.aguante;   // el monstruo final de la carrera aguanta más
@@ -905,8 +951,8 @@ function actualizaProyectiles() {
       if (p.tipo === 'arcoiris') { chispasSueltas(p.x, p.y, ['#ff3a3a', '#ffe03a', '#3ad060', '#3a9aff', '#8a4aff', '#ffffff'], 40, 4, 2); texto('¡ARCOÍRIS!', p.x, p.y - 24, '#ffe03a', 2); }
       if (p.tipo === 'rotulador') { const cs = [['#d02a3a', '#ff6a7a'], ['#2a6ad0', '#6aa0ff'], ['#2aa04a', '#6ad080'], ['#e0a020', '#ffd060']][p.color % 4]; chispasSueltas(p.x, p.y, [...cs, '#ffffff'], 20, 3, 2); texto('¡ÑAC!', p.x, p.y - 20, cs[1], 2); }
       if (p.tipo === 'fuego') { bolaFuego(p.x, p.y, 22, 0); chispasSueltas(p.x, p.y, ['#ff4a00', '#ff9a00', '#ffe050'], 30, 4, 2); }
-      if (['lata', 'trasto', 'pez', 'cartelLim', 'numeroTel', 'piedra', 'cuarta', 'blabla', 'comida', 'seVende', 'balon', 'llave', 'sushi', 'monitor', 'pintura', 'esfera', 'cerdito', 'tocino', 'marciano', 'insta', 'gafasNat', 'bici', 'zapatilla'].includes(p.tipo)) {
-        const cs = { lata: ['#ffe070', '#ffffff', '#1a6a2a'], trasto: ['#ffffff', '#ffe070', '#c8c8d0'], pez: ['#7ab0c8', '#ffffff', '#3a8ad0'], cartelLim: ['#ffe83a', '#ffffff', '#1a1a10'], numeroTel: ['#ff7ab0', '#ffffff', '#ff3a6a'], piedra: ['#b8b2a4', '#ffffff', '#5a564e'], cuarta: ['#c87a44', '#ffffff', '#7a3e1c'], blabla: ['#ffffff', '#c8c8d0', '#1a1a22'], comida: ['#ffb030', '#ffffff', '#e04a3a'], seVende: ['#e02020', '#ffffff', '#ffd23f'], cerdito: ['#ffa8b4', '#ffffff', '#e07a8a'], tocino: ['#ff9090', '#ffffff', '#a85a2a'], marciano: ['#3aff3a', '#ffffff', '#ff4aff'], insta: ['#ff3a6a', '#ffc83a', '#8a2ad0'], gafasNat: ['#5ab0ff', '#ffffff', '#1a6ad0'], bici: ['#e02020', '#1a1a22', '#ffffff'], zapatilla: ['#3ad8d0', '#ff7a1a', '#ffffff'], balon: ['#ffffff', '#1a1a22', '#c4c4d0'], llave: ['#d4d4e2', '#9c9cac', '#ffffff'], sushi: ['#ffffff', '#ff6a3a', '#2e5a2e'], monitor: ['#1a3ac8', '#ffffff', '#36363e'], pintura: ['#ff6a9a', '#6ac0ff', '#ffe060'], esfera: ['#6ac8ff', '#ffffff', '#2a7aff'] }[p.tipo];
+      if (['lata', 'trasto', 'pez', 'cartelLim', 'numeroTel', 'piedra', 'cuarta', 'pupitre', 'blabla', 'comida', 'seVende', 'balon', 'llave', 'sushi', 'monitor', 'pintura', 'esfera', 'cerdito', 'tocino', 'marciano', 'insta', 'gafasNat', 'bici', 'zapatilla'].includes(p.tipo)) {
+        const cs = { lata: ['#ffe070', '#ffffff', '#1a6a2a'], trasto: ['#ffffff', '#ffe070', '#c8c8d0'], pez: ['#7ab0c8', '#ffffff', '#3a8ad0'], cartelLim: ['#ffe83a', '#ffffff', '#1a1a10'], numeroTel: ['#ff7ab0', '#ffffff', '#ff3a6a'], piedra: ['#b8b2a4', '#ffffff', '#5a564e'], cuarta: ['#c87a44', '#ffffff', '#7a3e1c'], pupitre: ['#5aa86a', '#ffffff', '#9c9cac'], blabla: ['#ffffff', '#c8c8d0', '#1a1a22'], comida: ['#ffb030', '#ffffff', '#e04a3a'], seVende: ['#e02020', '#ffffff', '#ffd23f'], cerdito: ['#ffa8b4', '#ffffff', '#e07a8a'], tocino: ['#ff9090', '#ffffff', '#a85a2a'], marciano: ['#3aff3a', '#ffffff', '#ff4aff'], insta: ['#ff3a6a', '#ffc83a', '#8a2ad0'], gafasNat: ['#5ab0ff', '#ffffff', '#1a6ad0'], bici: ['#e02020', '#1a1a22', '#ffffff'], zapatilla: ['#3ad8d0', '#ff7a1a', '#ffffff'], balon: ['#ffffff', '#1a1a22', '#c4c4d0'], llave: ['#d4d4e2', '#9c9cac', '#ffffff'], sushi: ['#ffffff', '#ff6a3a', '#2e5a2e'], monitor: ['#1a3ac8', '#ffffff', '#36363e'], pintura: ['#ff6a9a', '#6ac0ff', '#ffe060'], esfera: ['#6ac8ff', '#ffffff', '#2a7aff'] }[p.tipo];
         chispasSueltas(p.x, p.y, cs, p.k > 1 ? 120 : 36, p.k > 1 ? 7 : 4, 2); onda(p.x, p.y, p.k > 1 ? 120 : 44, cs[0], 3, 4);
         if (p.txt) texto(p.txt, p.x, p.y - 26, cs[0], p.k > 1 ? 4 : 2);
         if (p.k > 1) { J.temblor = 20; destello(cs[0], 10); }
@@ -1537,6 +1583,7 @@ function spriteDe(p) {
     case 'numeroTel': return HD.numeroTel();
     case 'piedra': return HD.piedra(p.v);
     case 'cuarta': return HD.cuarta();
+    case 'pupitre': return HD.pupitre();
     case 'blabla': return HD.blabla(p.v);
     case 'comida': return HD.comida(p.v);
     case 'seVende': return HD.seVende();

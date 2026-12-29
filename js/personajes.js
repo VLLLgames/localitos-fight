@@ -216,6 +216,17 @@ const PERSONAJES = [
     tema: 'oro',
   },
   {
+    id: 'ximo', nombre: 'XIMO', apodo: 'EL DE HISTORIA',
+    escala: 1.0, velocidad: 2.3, salto: 7.8, fuerza: 1.0, rapidez: 0.95,
+    nervioso: false, trepa: false,
+    ropa: { tipo: 'camiseta', camisa: ['#8a8aa8', '#b8b8d0', '#dcdcec'], raya: '#e8e8e8', pantalon: ['#a08a5a', '#c8b080', '#e0cca0'], piel: ['#c48460', '#eeb088', '#ffd4b0'], zapato: ['#3a2010', '#6a3a1a'], mangaLarga: true, pantalonLargo: true },
+    especial: '¡EL DIARIO!', super: '¡EXAMEN ORAL!',
+    descripcion: 'PROFE DE HISTORIA. SIEMPRE PIDE EL DIARIO DE CLASE Y, SI NO SE LO DAS, TE TIRA EL PUPITRE. SU EXAMEN ORAL NO LO APRUEBA NADIE: HASTA TE ANALIZA LA FIRMA.',
+    frases: ['¡EL DIARIO!', '¡A LA PIZARRA!', '¡ESA FIRMA NO ES TUYA!'],
+    popups: ['¡PUPITRAZO!', '¡SUSPENSO!', '¡CERO!', '¡FUERA!', '¡PUM!'],
+    tema: 'hielo',
+  },
+  {
     id: 'poti', secreto: true, desbloqueo: 6, nombre: 'EL POTI', apodo: 'EL DE LA FAROLA',
     escala: 1.0, velocidad: 2.5, salto: 8.0, fuerza: 1.0, rapidez: 0.9,
     nervioso: false, trepa: false,
