@@ -13,10 +13,10 @@ const SALTO_EXTRA = 1.12;   // todos saltan un poco más que su valor de la fich
 const HAY_BATALLA = PERSONAJES.some(p => p.pequeno) && PERSONAJES.some(p => !p.pequeno);
 const OPCIONES = () => (HAY_BATALLA ? 4 : 2) + 1;   // la última es la carrera
 const OPC_CARRERA = () => OPCIONES() - 1;
-const SEL_COLS = 6;
 // Rejilla de elegir: los normales arriba y una fila especial abajo (los secretos y los que vendrán).
 // s.i sigue siendo el índice en PERSONAJES; los huecos de "próximamente" van detrás (PERSONAJES.length + k)
 const NORMALES = PERSONAJES.map((p, i) => i).filter(i => !PERSONAJES[i].secreto && !PERSONAJES[i].oculto && !PERSONAJES[i].filaEspecial);
+const SEL_COLS = NORMALES.length > 18 ? 7 : 6;   // con más de 18 normales, filas de 7 (casillas algo más estrechas)
 const ESPECIALES = [...PERSONAJES.map((p, i) => i).filter(i => (PERSONAJES[i].secreto || PERSONAJES[i].filaEspecial) && !PERSONAJES[i].oculto), ...BLOQUEADOS.map((n, k) => PERSONAJES.length + k)];
 const ORDEN_SEL = [...NORMALES, ...ESPECIALES];
 const FILAS_NORMALES = Math.ceil(NORMALES.length / SEL_COLS);
@@ -353,6 +353,26 @@ class Luchador {
         if (this.t >= 170) this.cambia('quieto');
         break;
       }
+      case 'tizas': { // Agustín: tira tizas, una detrás de otra, rectas y rápidas
+        this.vx = 0; this.mira = Math.sign(rival.x - this.x) || this.mira;
+        if (this.t === 8) {
+          for (let i = 0; i < 3; i++) J.proj.push({ tipo: 'tiza', duenyo: this, x: this.x + this.mira * 30, y: this.y - (96 - i * 10) * this.s, vx: this.mira * 8.5, vy: -0.4 + i * 0.25, g: 0.03, r: 9, dmg: 3, stun: 14, retraso: i * 7, txt: '¡TIZAZO!' });
+          texto(pick(['¡ATENTOS!', '¡ESE DE AHÍ!', '¡SILENCIO!', '¡CABALLERETE!']), this.x, this.y - 150 * this.s, '#ffffff', 2);
+        }
+        if (this.t >= 34) this.cambia('quieto');
+        break;
+      }
+      case 'negativos': { // Agustín: "un negativo para el caballerete", se apunta con el dedo en la palma y llueven -1 gigantes
+        this.vx = 0; this.mira = Math.sign(rival.x - this.x) || this.mira;
+        if (this.t === 1) { texto('¡NEGATIVOS!', this.x, this.y - 105, '#ff3a3a', 5); destello('#ffffff', 8); onda(this.x, this.y - 110, 160, '#ff3a3a', 5, 6); J.temblor = 12; this.negX = rival.x; }
+        if (this.t === 14) texto('¡UN NEGATIVO PARA EL CABALLERETE!', ANCHO / 2 + J.cam, this.y - 178, '#ffe070', 2);
+        if (rival.estado !== 'ko' && this.t < 165) { rival.x = this.negX; rival.vx = 0; }   // castigado: no se mueve de su sitio
+        if (this.t >= 50 && this.t < 140 && this.t % 7 === 0)
+          J.proj.push({ tipo: 'menosuno', duenyo: this, x: rival.x + (Math.random() - 0.5) * 150, y: -30 - Math.random() * 40, vx: 0, vy: 2 + Math.random() * 2, g: 0.2, r: 18, dmg: 2.5 });
+        if (this.t === 150) J.proj.push({ tipo: 'menosuno', gordo: true, esc: 2, duenyo: this, x: rival.x, y: -80, vx: 0, vy: 3, g: 0.3, r: 36, dmg: 10 });
+        if (this.t > 200) this.cambia('quieto');
+        break;
+      }
       case 'diario': { // Ximo: pide el diario de clase con la mano abierta y, como no se lo dan, tira el pupitre
         this.vx = 0; this.mira = Math.sign(rival.x - this.x) || this.mira;
         if (this.t === 1) texto(pick(['¡EL DIARIO!', '¡¿Y EL DIARIO?!', '¡EL DIARIO DE CLASE!']), this.x, this.y - 205 * this.s, "#9ad0ff", 2);
@@ -613,6 +633,14 @@ class Luchador {
       case 'f1': return ['gana', Math.floor(this.t / 10) % 2];
       case 'moto': return ['gana', Math.floor(this.t / 10) % 2];
       case 'masaje': return ['punyo', this.t % 12 < 6 ? 1 : 3];
+      case 'tizas': {
+        const de = (n, alt) => (deIA(p, n) ? [n, 0] : alt);
+        return this.t < 8 ? ['lanza', 0] : de('aguTiza', ['lanza', 1]);
+      }
+      case 'negativos': {
+        const de = (n, alt) => (deIA(p, n) ? [n, 0] : alt);
+        return this.t < 50 ? de('aguNegativo', ['punyo', 1]) : this.t < 150 ? de('aguLluvia', ['gana', 0]) : de('aguDedo', ['gana', 0]);
+      }
       case 'diario': {
         const de = (n, alt) => (deIA(p, n) ? [n, 0] : alt);
         return this.t < 16 ? de('ximPide', ['lanza', 0]) : this.t < 30 ? ['gana', 0] : ['lanza', 1];
@@ -650,7 +678,7 @@ function choca(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + 
 function rivalDe(f) { return J.luch[0] === f ? J.luch[1] : J.luch[0]; }
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 
-const ARMADURA = ['farola', 'pollo', 'borracho', 'escopeta', 'after', 'oral'];
+const ARMADURA = ['farola', 'pollo', 'borracho', 'escopeta', 'after', 'oral', 'negativos'];
 const XIMO_PREGUNTAS = ['¿AÑO DE LA BATALLA DE LEPANTO?', '¿QUIÉN ERA FELIPE II?', '¿CAUSAS DE LA REVOLUCIÓN FRANCESA?', '¿QUÉ PASÓ EL 2 DE MAYO DE 1808?', '¿QUIÉN FUE JAIME I?', '¿CUÁNDO CAYÓ ROMA?', '¿Y LOS REYES CATÓLICOS?'];
 function golpear(a, d, dmg, stun, emp, op = {}) {
   if (d.estado === 'ko' || J.fase !== 'pelea' || d.invisible > 0) return false;
@@ -834,6 +862,18 @@ function actualizaProyectiles() {
     if (p.tipo === 'onda') p.r = (p.r0 || 30) + p.giro * 0.8;
     if (p.retraso > 0) { p.retraso--; p.x -= p.vx; p.y -= p.vy; p.vy -= p.g; p.giro--; continue; }   // aún no ha salido
     if (p.tipo === 'olla' && p.y < SUELO - 120) p.x += (rival.x - p.x) * 0.04;
+    // Agustín: los -1 gigantes caen del cielo y revientan al tocar al rival o el suelo
+    if (p.tipo === 'menosuno' && (p.y >= SUELO - 16 || (p.vy > 0 && p.y > rival.y - rival.alto && Math.abs(rival.x - p.x) < 34))) {
+      p.muerto = true; J.temblor = Math.max(J.temblor, p.gordo ? 18 : 6);
+      chispasSueltas(p.x, Math.min(p.y, SUELO - 10), ['#ff3a3a', '#ffffff', '#ffb0b0'], p.gordo ? 60 : 24, 4, 2);
+      if (Math.abs(rival.x - p.x) < (p.gordo ? 70 : 38)) {
+        golpear(p.duenyo, rival, p.dmg, p.gordo ? 40 : 22, p.gordo ? 9 : 0.5, { origen: p.x, area: true, energia: 0, x: rival.x, y: rival.y - 60 * rival.s, lanza: !!p.gordo });
+        texto(p.gordo ? '¡SUSPENSO!' : pick(['-1', '¡NEGATIVO!', '-1', '¡OTRO!']), rival.x, rival.y - rival.alto - 12, '#ff3a3a', p.gordo ? 4 : 2);
+        if (p.gordo) { destello('#ff3a3a', 10); onda(p.x, rival.y - 50, 140, '#ff3a3a', 6, 6); }
+      }
+      continue;
+    }
+    if (p.tipo === 'menosuno') continue;
     if (p.tipo === 'porro' && p.giro % 2 === 0) J.part.push({ x: p.x - Math.sign(p.vx) * 14, y: p.y - 2, vx: -p.vx * 0.1, vy: -0.6 - Math.random() * 0.4, vida: 30, col: pick(['#d8d8d0', '#b8c8b0', '#a8b8a0']), tam: 2 });   // la olla persigue al rival mientras cae
     if (p.tipo === 'fanta' && p.y > SUELO - 4) {
       p.muerto = true; chispasSueltas(p.x, SUELO - 4, ['#ff9f1c', '#ffb84a', '#ffffff', '#ff7a00'], 50, 4, 2);
@@ -951,8 +991,8 @@ function actualizaProyectiles() {
       if (p.tipo === 'arcoiris') { chispasSueltas(p.x, p.y, ['#ff3a3a', '#ffe03a', '#3ad060', '#3a9aff', '#8a4aff', '#ffffff'], 40, 4, 2); texto('¡ARCOÍRIS!', p.x, p.y - 24, '#ffe03a', 2); }
       if (p.tipo === 'rotulador') { const cs = [['#d02a3a', '#ff6a7a'], ['#2a6ad0', '#6aa0ff'], ['#2aa04a', '#6ad080'], ['#e0a020', '#ffd060']][p.color % 4]; chispasSueltas(p.x, p.y, [...cs, '#ffffff'], 20, 3, 2); texto('¡ÑAC!', p.x, p.y - 20, cs[1], 2); }
       if (p.tipo === 'fuego') { bolaFuego(p.x, p.y, 22, 0); chispasSueltas(p.x, p.y, ['#ff4a00', '#ff9a00', '#ffe050'], 30, 4, 2); }
-      if (['lata', 'trasto', 'pez', 'cartelLim', 'numeroTel', 'piedra', 'cuarta', 'pupitre', 'blabla', 'comida', 'seVende', 'balon', 'llave', 'sushi', 'monitor', 'pintura', 'esfera', 'cerdito', 'tocino', 'marciano', 'insta', 'gafasNat', 'bici', 'zapatilla'].includes(p.tipo)) {
-        const cs = { lata: ['#ffe070', '#ffffff', '#1a6a2a'], trasto: ['#ffffff', '#ffe070', '#c8c8d0'], pez: ['#7ab0c8', '#ffffff', '#3a8ad0'], cartelLim: ['#ffe83a', '#ffffff', '#1a1a10'], numeroTel: ['#ff7ab0', '#ffffff', '#ff3a6a'], piedra: ['#b8b2a4', '#ffffff', '#5a564e'], cuarta: ['#c87a44', '#ffffff', '#7a3e1c'], pupitre: ['#5aa86a', '#ffffff', '#9c9cac'], blabla: ['#ffffff', '#c8c8d0', '#1a1a22'], comida: ['#ffb030', '#ffffff', '#e04a3a'], seVende: ['#e02020', '#ffffff', '#ffd23f'], cerdito: ['#ffa8b4', '#ffffff', '#e07a8a'], tocino: ['#ff9090', '#ffffff', '#a85a2a'], marciano: ['#3aff3a', '#ffffff', '#ff4aff'], insta: ['#ff3a6a', '#ffc83a', '#8a2ad0'], gafasNat: ['#5ab0ff', '#ffffff', '#1a6ad0'], bici: ['#e02020', '#1a1a22', '#ffffff'], zapatilla: ['#3ad8d0', '#ff7a1a', '#ffffff'], balon: ['#ffffff', '#1a1a22', '#c4c4d0'], llave: ['#d4d4e2', '#9c9cac', '#ffffff'], sushi: ['#ffffff', '#ff6a3a', '#2e5a2e'], monitor: ['#1a3ac8', '#ffffff', '#36363e'], pintura: ['#ff6a9a', '#6ac0ff', '#ffe060'], esfera: ['#6ac8ff', '#ffffff', '#2a7aff'] }[p.tipo];
+      if (['lata', 'trasto', 'pez', 'cartelLim', 'numeroTel', 'piedra', 'cuarta', 'pupitre', 'tiza', 'blabla', 'comida', 'seVende', 'balon', 'llave', 'sushi', 'monitor', 'pintura', 'esfera', 'cerdito', 'tocino', 'marciano', 'insta', 'gafasNat', 'bici', 'zapatilla'].includes(p.tipo)) {
+        const cs = { lata: ['#ffe070', '#ffffff', '#1a6a2a'], trasto: ['#ffffff', '#ffe070', '#c8c8d0'], pez: ['#7ab0c8', '#ffffff', '#3a8ad0'], cartelLim: ['#ffe83a', '#ffffff', '#1a1a10'], numeroTel: ['#ff7ab0', '#ffffff', '#ff3a6a'], piedra: ['#b8b2a4', '#ffffff', '#5a564e'], cuarta: ['#c87a44', '#ffffff', '#7a3e1c'], pupitre: ['#5aa86a', '#ffffff', '#9c9cac'], tiza: ['#ffffff', '#f0f0f0', '#c8c8d0'], blabla: ['#ffffff', '#c8c8d0', '#1a1a22'], comida: ['#ffb030', '#ffffff', '#e04a3a'], seVende: ['#e02020', '#ffffff', '#ffd23f'], cerdito: ['#ffa8b4', '#ffffff', '#e07a8a'], tocino: ['#ff9090', '#ffffff', '#a85a2a'], marciano: ['#3aff3a', '#ffffff', '#ff4aff'], insta: ['#ff3a6a', '#ffc83a', '#8a2ad0'], gafasNat: ['#5ab0ff', '#ffffff', '#1a6ad0'], bici: ['#e02020', '#1a1a22', '#ffffff'], zapatilla: ['#3ad8d0', '#ff7a1a', '#ffffff'], balon: ['#ffffff', '#1a1a22', '#c4c4d0'], llave: ['#d4d4e2', '#9c9cac', '#ffffff'], sushi: ['#ffffff', '#ff6a3a', '#2e5a2e'], monitor: ['#1a3ac8', '#ffffff', '#36363e'], pintura: ['#ff6a9a', '#6ac0ff', '#ffe060'], esfera: ['#6ac8ff', '#ffffff', '#2a7aff'] }[p.tipo];
         chispasSueltas(p.x, p.y, cs, p.k > 1 ? 120 : 36, p.k > 1 ? 7 : 4, 2); onda(p.x, p.y, p.k > 1 ? 120 : 44, cs[0], 3, 4);
         if (p.txt) texto(p.txt, p.x, p.y - 26, cs[0], p.k > 1 ? 4 : 2);
         if (p.k > 1) { J.temblor = 20; destello(cs[0], 10); }
@@ -1584,6 +1624,8 @@ function spriteDe(p) {
     case 'piedra': return HD.piedra(p.v);
     case 'cuarta': return HD.cuarta();
     case 'pupitre': return HD.pupitre();
+    case 'tiza': return HD.tiza();
+    case 'menosuno': return HD.menosuno();
     case 'blabla': return HD.blabla(p.v);
     case 'comida': return HD.comida(p.v);
     case 'seVende': return HD.seVende();
@@ -1602,6 +1644,7 @@ function dibujaProyectilHD(g, p, x, y, k = 1) {
   if (GIRA_90.includes(p.tipo) || (p.tipo === 'marisco' && !p.gorda)) g.rotate(Math.floor(p.giro / 6) * Math.PI / 2 * d);
   if (MIRA_DIR.includes(p.tipo) && d < 0) g.scale(-1, 1);
   if (k !== 1) g.scale(k, k);
+  if (p.gordo) g.scale(2.4, 2.4);   // el -1 final de Agustín
   g.drawImage(c, -Math.floor(c.width / 2), -Math.floor(c.height / 2));
   g.restore();
 }
@@ -1838,7 +1881,7 @@ function dibujaSeleccion(g) {
   escribe(g, titulo, ANCHO / 2, 8, { esc: 2, col: DEGRADADO.oro, alinea: 'centro', sombra: true });
 
   // rejilla: los normales arriba y, separada, la fila especial
-  const filas = FILAS_NORMALES + Math.ceil(ESPECIALES.length / SEL_COLS), tw = 30, th = 36, hueco = 2, sep = 12;
+  const filas = FILAS_NORMALES + Math.ceil(ESPECIALES.length / SEL_COLS), tw = SEL_COLS > 6 ? 25 : 30, th = 36, hueco = 2, sep = 12;
   const gw = SEL_COLS * tw + (SEL_COLS - 1) * hueco, x0 = Math.round((ANCHO - gw) / 2), y0 = 36;
   const pos = i => { const [c, f] = casilla(i); return [Math.round(x0 + c * (tw + hueco)), y0 + f * (th + hueco) + (f >= FILAS_NORMALES ? sep : 0)]; };
   const altoN = FILAS_NORMALES * (th + hueco) - hueco;

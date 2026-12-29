@@ -191,6 +191,12 @@ const PODERES = {
     // Pollo gigante: se disfraza de pollo y va a picotazos
     super(f) { f.cambia('pollo'); },
   },
+  agustin: {
+    // Tizas: tira tres tizas seguidas, rectas y rápidas
+    especial(f) { f.cambia('tizas'); },
+    // ¡Negativos!: "un negativo para el caballerete" y cae una lluvia de -1 gigantes
+    super(f) { f.cambia('negativos'); },
+  },
   ximo: {
     // ¡El diario!: pide el diario de clase y, como nadie se lo da, tira un pupitre verde
     especial(f) { f.cambia('diario'); },

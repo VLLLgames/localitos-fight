@@ -227,6 +227,17 @@ const PERSONAJES = [
     tema: 'hielo',
   },
   {
+    id: 'agustin', nombre: 'AGUSTÍN', apodo: 'EL DE LENGUA',
+    escala: 1.0, velocidad: 2.1, salto: 7.4, fuerza: 1.1, rapidez: 1.0,
+    nervioso: false, trepa: false,
+    ropa: { tipo: 'camiseta', camisa: ['#c89a10', '#f0c820', '#ffe060'], raya: '#e8e8e8', pantalon: ['#2a1a10', '#4a2e1a', '#6a4428'], piel: ['#c48460', '#eeb088', '#ffd4b0'], zapato: ['#1a0e08', '#3a2010'], mangaLarga: false, pantalonLargo: true },
+    especial: 'TIZAS', super: '¡NEGATIVOS!',
+    descripcion: 'PROFE DE LENGUA Y RELIGIÓN. TIENE PUNTERÍA CON LA TIZA Y, SI TE PORTAS MAL, TE CAE UNA LLUVIA DE NEGATIVOS.',
+    frases: ['¡UN NEGATIVO PARA EL CABALLERETE!', '¡SILENCIO!', '¡ESO SE ESCRIBE CON H!'],
+    popups: ['¡TIZAZO!', '¡-1!', '¡NEGATIVO!', '¡CABALLERETE!', '¡PUM!'],
+    tema: 'oro',
+  },
+  {
     id: 'poti', secreto: true, desbloqueo: 6, nombre: 'EL POTI', apodo: 'EL DE LA FAROLA',
     escala: 1.0, velocidad: 2.5, salto: 8.0, fuerza: 1.0, rapidez: 0.9,
     nervioso: false, trepa: false,

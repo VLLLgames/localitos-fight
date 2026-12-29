@@ -897,6 +897,14 @@ const HD = (() => {
       contorno(c);
     });
   };
+  // Agustín: la tiza blanca y el -1 rojo gigante de los negativos
+  const tiza = () => hecho('tiza', 18, 6, (g, w, h, c) => { rect(g, 1, 1, 16, 4, '#f4f4f8'); rect(g, 1, 4, 16, 1, '#c8c8d0'); rect(g, 15, 1, 2, 4, '#e0e0e8'); contorno(c); });
+  const menosuno = () => hecho('menosuno', 40, 34, (g, w, h, c) => {
+    rect(g, 2, 14, 14, 6, '#e01818'); rect(g, 2, 14, 14, 2, '#ff6a6a');   // el menos
+    rect(g, 24, 2, 7, 30, '#e01818'); rect(g, 24, 2, 2, 30, '#ff6a6a');   // el uno
+    rect(g, 19, 6, 5, 5, '#e01818'); rect(g, 19, 27, 17, 5, '#e01818'); rect(g, 19, 27, 17, 1, '#ff6a6a');
+    contorno(c);
+  });
   // Ximo: el pupitre verde de clase (tablero verde, cajón y patas de hierro)
   const pupitre = () => hecho('pupitre', 72, 52, (g, w, h, c) => {
     rect(g, 8, 12, 4, 39, '#5a5a66'); rect(g, 60, 12, 4, 39, '#5a5a66'); rect(g, 9, 12, 1, 39, '#9c9cac'); rect(g, 61, 12, 1, 39, '#9c9cac');
@@ -919,7 +927,7 @@ const HD = (() => {
 
   const esferaGrande = () => esfera(3.2);
 
-  return { pupitre, cuarta, lata, trasto, pez, escopeta, perdigon, cartelLim, numeroTel, piedra, farola, blabla, patrulla, comida, pollo, seVende, botellin,
+  return { tiza, menosuno, pupitre, cuarta, lata, trasto, pez, escopeta, perdigon, cartelLim, numeroTel, piedra, farola, blabla, patrulla, comida, pollo, seVende, botellin,
     cerdito, marciano, insta, gafasNat, bici, zapatilla, esferaGrande, balon, llave, ascensor, sushi, demolicion, esfera, pintura, rodillo, camion, monitor, pesa, casco, moto, gondolero, arcoiris, rotulador, bolaFuegoHD, formula1, caja, aceituna, bloque, tnt, olla, garbanzo, tocino, ajedrez, trompetilla, fanta, marisco, chupito, culo, nota, ampli, cerbatana, dardo, paella, verdura, coca, manchaChoco, porro, alfombra,
     patin, radio, notaColor, estrella, bolaDisco, pico };
 })();
