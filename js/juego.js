@@ -16,8 +16,8 @@ const OPC_CARRERA = () => OPCIONES() - 1;
 // Rejilla de elegir: los normales arriba y una fila especial abajo (los secretos y los que vendrán).
 // s.i sigue siendo el índice en PERSONAJES; los huecos de "próximamente" van detrás (PERSONAJES.length + k)
 const NORMALES = PERSONAJES.map((p, i) => i).filter(i => !PERSONAJES[i].secreto && !PERSONAJES[i].oculto && !PERSONAJES[i].filaEspecial);
-const SEL_COLS = NORMALES.length > 18 ? 7 : 6;   // con más de 18 normales, filas de 7 (casillas algo más estrechas)
 const ESPECIALES = [...PERSONAJES.map((p, i) => i).filter(i => (PERSONAJES[i].secreto || PERSONAJES[i].filaEspecial) && !PERSONAJES[i].oculto), ...BLOQUEADOS.map((n, k) => PERSONAJES.length + k)];
+const SEL_COLS = NORMALES.length > 18 || ESPECIALES.length > 6 ? 7 : 6;   // si no caben, filas de 7 (casillas algo más estrechas)
 const ORDEN_SEL = [...NORMALES, ...ESPECIALES];
 const FILAS_NORMALES = Math.ceil(NORMALES.length / SEL_COLS);
 function casilla(i) {   // [columna (puede ser fraccionaria para centrar), fila]
@@ -1881,7 +1881,7 @@ function dibujaSeleccion(g) {
   escribe(g, titulo, ANCHO / 2, 8, { esc: 2, col: DEGRADADO.oro, alinea: 'centro', sombra: true });
 
   // rejilla: los normales arriba y, separada, la fila especial
-  const filas = FILAS_NORMALES + Math.ceil(ESPECIALES.length / SEL_COLS), tw = SEL_COLS > 6 ? 25 : 30, th = 36, hueco = 2, sep = 12;
+  const filas = FILAS_NORMALES + Math.ceil(ESPECIALES.length / SEL_COLS), tw = SEL_COLS > 6 ? 24 : 30, th = 36, hueco = 2, sep = 12;
   const gw = SEL_COLS * tw + (SEL_COLS - 1) * hueco, x0 = Math.round((ANCHO - gw) / 2), y0 = 36;
   const pos = i => { const [c, f] = casilla(i); return [Math.round(x0 + c * (tw + hueco)), y0 + f * (th + hueco) + (f >= FILAS_NORMALES ? sep : 0)]; };
   const altoN = FILAS_NORMALES * (th + hueco) - hueco;

@@ -216,7 +216,7 @@ const PERSONAJES = [
     tema: 'oro',
   },
   {
-    id: 'ximo', nombre: 'XIMO', apodo: 'EL DE HISTORIA',
+    id: 'ximo', filaEspecial: true, nombre: 'XIMO', apodo: 'EL DE HISTORIA',
     escala: 1.0, velocidad: 2.3, salto: 7.8, fuerza: 1.0, rapidez: 0.95,
     nervioso: false, trepa: false,
     ropa: { tipo: 'camiseta', camisa: ['#8a8aa8', '#b8b8d0', '#dcdcec'], raya: '#e8e8e8', pantalon: ['#a08a5a', '#c8b080', '#e0cca0'], piel: ['#c48460', '#eeb088', '#ffd4b0'], zapato: ['#3a2010', '#6a3a1a'], mangaLarga: true, pantalonLargo: true },
@@ -227,7 +227,7 @@ const PERSONAJES = [
     tema: 'hielo',
   },
   {
-    id: 'agustin', nombre: 'AGUSTÍN', apodo: 'EL DE LENGUA',
+    id: 'agustin', filaEspecial: true, nombre: 'AGUSTÍN', apodo: 'EL DE LENGUA',
     escala: 1.0, velocidad: 2.1, salto: 7.4, fuerza: 1.1, rapidez: 1.0,
     nervioso: false, trepa: false,
     ropa: { tipo: 'camiseta', camisa: ['#c89a10', '#f0c820', '#ffe060'], raya: '#e8e8e8', pantalon: ['#2a1a10', '#4a2e1a', '#6a4428'], piel: ['#c48460', '#eeb088', '#ffd4b0'], zapato: ['#1a0e08', '#3a2010'], mangaLarga: false, pantalonLargo: true },
