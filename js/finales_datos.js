@@ -165,12 +165,12 @@ const FINALES_DATOS = {
    ]
   },
   {
-   "txt": "UN CIENTÍFICO MIDIÓ SU PODER. ERA DE MÁS DE OCHO MIL. EL APARATO EXPLOTÓ.",
+   "txt": "AL FINAL SE FUE A VIVIR A UNA DEHESA, RODEADO DE CERDOS DE PATA NEGRA. NUNCA HA SIDO TAN FELIZ.",
    "son": [
-    "menu",
-    "especial",
-    "bloqueo",
-    "boom"
+    "",
+    "voz",
+    "",
+    "campana"
    ]
   }
  ],
