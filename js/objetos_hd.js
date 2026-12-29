@@ -899,9 +899,7 @@ const HD = (() => {
   };
   // Oskita: la cuarta, un bloque de obra marrón rectangular (ladrillo de cuarta)
   const cuarta = () => hecho('cuarta', 34, 16, (g, w, h, c) => {
-    volumen(g, w, h, t => t.fillRect(1, 1, 32, 14), ['#4a2410', '#7a3e1c', '#a85a2a', '#c87a44', '#e0a070'], { redondez: 0.2, borde: false, textura: (x, y) => ((x * 5 + y * 11) % 7 === 0 ? -0.12 : 0) });
-    rect(g, 8, 5, 6, 6, '#3a1a08'); rect(g, 20, 5, 6, 6, '#3a1a08');
-    rect(g, 9, 6, 4, 1, '#5a2c12'); rect(g, 21, 6, 4, 1, '#5a2c12');
+    rect(g, 1, 1, 32, 14, '#4a2a14');   // rectángulo marrón oscuro liso, sin textura
     contorno(c);
   });
   // Timpi borracho: botellín
