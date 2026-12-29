@@ -238,7 +238,7 @@ const PERSONAJES = [
     tema: 'oro',
   },
   {
-    id: 'poti', secreto: true, desbloqueo: 6, nombre: 'EL POTI', apodo: 'EL DE LA FAROLA',
+    id: 'poti', secreto: true, desbloqueo: 5, nombre: 'EL POTI', apodo: 'EL DE LA FAROLA',
     escala: 1.0, velocidad: 2.5, salto: 8.0, fuerza: 1.0, rapidez: 0.9,
     nervioso: false, trepa: false,
     ropa: { tipo: 'camiseta', camisa: ['#3a3a44', '#6a6a76', '#9a9aa8'], raya: '#e8e8e8', pantalon: ['#101014', '#1e1e24', '#2e2e38'], piel: ['#c48460', '#eeb088', '#ffd4b0'], zapato: ['#0e0e10', '#2a2a2e'], mangaLarga: true, pantalonLargo: true },
