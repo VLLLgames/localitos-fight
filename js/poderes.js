@@ -191,6 +191,15 @@ const PODERES = {
     // Pollo gigante: se disfraza de pollo y va a picotazos
     super(f) { f.cambia('pollo'); },
   },
+  oskita: {
+    // Cuartas: tira dos bloques de cuarta (ladrillos marrones) en parábola
+    especial(f) {
+      for (let i = 0; i < 2; i++) J.proj.push({ tipo: 'cuarta', duenyo: f, x: f.x + f.mira * 22, y: f.y - 96 * f.s, vx: f.mira * (5.8 - i * 1.0), vy: -2.8 - i * 0.7, g: 0.12, r: 12, dmg: 4.5, stun: 18, retraso: i * 8, txt: '¡CUARTAZO!' });
+      texto(pick(['¡AHÍ VA CUARTA!', '¡TOMA CUARTA!', '¡A LA OBRA!']), f.x, f.y - 136 * f.s, '#e0a070', 2);
+    },
+    // ¡After!: grita, se lanza a por el rival, lo agarra y le da cabezazos en la entrepierna
+    super(f) { f.cambia('after'); },
+  },
   timpi: {
     // Se vende piso: te lanza el cartel y la oferta
     especial(f) {

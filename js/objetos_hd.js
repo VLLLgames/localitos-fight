@@ -897,6 +897,13 @@ const HD = (() => {
       contorno(c);
     });
   };
+  // Oskita: la cuarta, un bloque de obra marrón rectangular (ladrillo de cuarta)
+  const cuarta = () => hecho('cuarta', 34, 16, (g, w, h, c) => {
+    volumen(g, w, h, t => t.fillRect(1, 1, 32, 14), ['#4a2410', '#7a3e1c', '#a85a2a', '#c87a44', '#e0a070'], { redondez: 0.2, borde: false, textura: (x, y) => ((x * 5 + y * 11) % 7 === 0 ? -0.12 : 0) });
+    rect(g, 8, 5, 6, 6, '#3a1a08'); rect(g, 20, 5, 6, 6, '#3a1a08');
+    rect(g, 9, 6, 4, 1, '#5a2c12'); rect(g, 21, 6, 4, 1, '#5a2c12');
+    contorno(c);
+  });
   // Timpi borracho: botellín
   const botellin = () => hecho('botellin', 12, 30, (g, w, h, c) => {
     volumen(g, w, h, t => { t.fillRect(2, 12, 8, 17); poli(t, [[2, 12], [4, 6], [8, 6], [10, 12]]); t.fillRect(4, 1, 4, 6); }, ['#1a3a0a', '#2a6a1a', '#4aa030', '#a8e080'], { cil: true, brillo: '#ffffff', borde: false });
@@ -906,7 +913,7 @@ const HD = (() => {
 
   const esferaGrande = () => esfera(3.2);
 
-  return { lata, trasto, pez, escopeta, perdigon, cartelLim, numeroTel, piedra, farola, blabla, patrulla, comida, pollo, seVende, botellin,
+  return { cuarta, lata, trasto, pez, escopeta, perdigon, cartelLim, numeroTel, piedra, farola, blabla, patrulla, comida, pollo, seVende, botellin,
     cerdito, marciano, insta, gafasNat, bici, zapatilla, esferaGrande, balon, llave, ascensor, sushi, demolicion, esfera, pintura, rodillo, camion, monitor, pesa, casco, moto, gondolero, arcoiris, rotulador, bolaFuegoHD, formula1, caja, aceituna, bloque, tnt, olla, garbanzo, tocino, ajedrez, trompetilla, fanta, marisco, chupito, culo, nota, ampli, cerbatana, dardo, paella, verdura, coca, manchaChoco, porro, alfombra,
     patin, radio, notaColor, estrella, bolaDisco, pico };
 })();

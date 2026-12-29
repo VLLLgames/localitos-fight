@@ -320,6 +320,30 @@ class Luchador {
         if (this.t >= 170) this.cambia('quieto');
         break;
       }
+      case 'after': { // Oskita: grita ¡AFTER!, corre a por el rival, lo agarra y le da cabezazos en la entrepierna
+        this.mira = Math.sign(rival.x - this.x) || this.mira;
+        if (this.t === 1) { texto('¡AFTER!', this.x, this.y - 160, '#ffd23f', 5); destello('#ffd23f', 8); onda(this.x, this.y - 110, 160, '#ffd23f', 5, 6); J.temblor = 14; this.agarra = 0; }
+        if (this.t < 34) { this.vx = 0; if (this.t % 6 === 0) onda(this.x + this.mira * 30, this.y - 110, 70, '#fff6c0', 3, 3); break; }
+        const d = Math.abs(rival.x - this.x);
+        if (!this.agarra) {
+          this.vx = this.mira * 6.5;
+          if (d < 52 && rival.estado !== 'ko') { this.agarra = this.t; this.vx = 0; texto('¡TE PILLÉ!', this.x, this.y - this.alto - 20, '#ffd23f', 3); }
+          else if (this.t > 110) { this.vx = 0; this.cambia('quieto'); }
+          break;
+        }
+        this.vx = 0;
+        const k = this.t - this.agarra;
+        if (rival.estado !== 'ko' && k < 84) { rival.x = this.x + this.mira * 40; rival.vx = 0; rival.y = SUELO; rival.vy = 0; }   // lo tiene agarrado delante
+        if (k > 8 && k % 14 === 0 && k <= 78) {
+          const ult = k > 70;
+          golpear(this, rival, ult ? 9 : 4.5, 30, ult ? 9 : 0.3, { origen: this.x, area: true, energia: 0, x: rival.x - this.mira * 6, y: rival.y - 42 * rival.s, lanza: ult });
+          texto(pick(['¡TOC!', '¡EN TODO EL PAQUETE!', '¡AFTER!', '¡CABEZAZO!', '¡AY, AY!']), rival.x, rival.y - rival.alto - 10, '#ffd23f', 3);
+          chispasSueltas(rival.x, rival.y - 42, ['#ffd23f', '#ffffff', '#ff6a5a'], 30, 4, 2); J.temblor = ult ? 18 : 8;
+          if (ult) { destello('#ffffff', 8); onda(rival.x, rival.y - 42, 120, '#ffd23f', 5, 6); }
+        }
+        if (k > 100) this.cambia('quieto');
+        break;
+      }
       case 'masaje': { // Silver: se planta detrás del rival y le da un masaje de cinco golpes
         this.vx = 0;
         if (this.t === 10) { this.x = rival.x - rival.mira * 30; this.mira = Math.sign(rival.x - this.x) || 1; destello('#ffffff', 6); texto('¡A LA CAMILLA!', this.x, this.y - this.alto - 20, '#d8d8e8', 3); }
@@ -522,6 +546,13 @@ class Luchador {
       case 'f1': return ['gana', Math.floor(this.t / 10) % 2];
       case 'moto': return ['gana', Math.floor(this.t / 10) % 2];
       case 'masaje': return ['punyo', this.t % 12 < 6 ? 1 : 3];
+      case 'after': {   // poses dibujadas de Oskita si las tiene (oskGrita, oskAgarra, oskCabezazo); si no, las normales
+        const de = (n, alt) => (deIA(p, n) ? [n, 0] : alt);
+        if (this.t < 34) return de('oskGrita', ['gana', 0]);
+        if (!this.agarra) return ['anda', Math.floor(this.tAnim / 4) % 8];
+        const k = this.t - this.agarra;
+        return k % 14 < 7 && k > 6 ? de('oskCabezazo', ['agacha', 0]) : de('oskAgarra', ['punyo', 1]);
+      }
       case 'escopeta': return this.t < 14 ? ['lanza', 0] : ['punyo', 1];
       case 'farola': return this.t <= 16 ? ['lanza', 0] : this.t <= 60 ? ['escala', Math.floor(this.t / 6) % 2] : this.t <= 108 ? ['lanza', this.t % 12 < 6 ? 1 : 0] : ['cumbre', 0];
       case 'pollo': return ['quieto', 0];
@@ -541,7 +572,7 @@ function choca(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + 
 function rivalDe(f) { return J.luch[0] === f ? J.luch[1] : J.luch[0]; }
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 
-const ARMADURA = ['farola', 'pollo', 'borracho', 'escopeta'];
+const ARMADURA = ['farola', 'pollo', 'borracho', 'escopeta', 'after'];
 function golpear(a, d, dmg, stun, emp, op = {}) {
   if (d.estado === 'ko' || J.fase !== 'pelea' || d.invisible > 0) return false;
   const dir = Math.sign(d.x - op.origen) || a.mira;
@@ -840,8 +871,8 @@ function actualizaProyectiles() {
       if (p.tipo === 'arcoiris') { chispasSueltas(p.x, p.y, ['#ff3a3a', '#ffe03a', '#3ad060', '#3a9aff', '#8a4aff', '#ffffff'], 40, 4, 2); texto('¡ARCOÍRIS!', p.x, p.y - 24, '#ffe03a', 2); }
       if (p.tipo === 'rotulador') { const cs = [['#d02a3a', '#ff6a7a'], ['#2a6ad0', '#6aa0ff'], ['#2aa04a', '#6ad080'], ['#e0a020', '#ffd060']][p.color % 4]; chispasSueltas(p.x, p.y, [...cs, '#ffffff'], 20, 3, 2); texto('¡ÑAC!', p.x, p.y - 20, cs[1], 2); }
       if (p.tipo === 'fuego') { bolaFuego(p.x, p.y, 22, 0); chispasSueltas(p.x, p.y, ['#ff4a00', '#ff9a00', '#ffe050'], 30, 4, 2); }
-      if (['lata', 'trasto', 'pez', 'cartelLim', 'numeroTel', 'piedra', 'blabla', 'comida', 'seVende', 'balon', 'llave', 'sushi', 'monitor', 'pintura', 'esfera', 'cerdito', 'tocino', 'marciano', 'insta', 'gafasNat', 'bici', 'zapatilla'].includes(p.tipo)) {
-        const cs = { lata: ['#ffe070', '#ffffff', '#1a6a2a'], trasto: ['#ffffff', '#ffe070', '#c8c8d0'], pez: ['#7ab0c8', '#ffffff', '#3a8ad0'], cartelLim: ['#ffe83a', '#ffffff', '#1a1a10'], numeroTel: ['#ff7ab0', '#ffffff', '#ff3a6a'], piedra: ['#b8b2a4', '#ffffff', '#5a564e'], blabla: ['#ffffff', '#c8c8d0', '#1a1a22'], comida: ['#ffb030', '#ffffff', '#e04a3a'], seVende: ['#e02020', '#ffffff', '#ffd23f'], cerdito: ['#ffa8b4', '#ffffff', '#e07a8a'], tocino: ['#ff9090', '#ffffff', '#a85a2a'], marciano: ['#3aff3a', '#ffffff', '#ff4aff'], insta: ['#ff3a6a', '#ffc83a', '#8a2ad0'], gafasNat: ['#5ab0ff', '#ffffff', '#1a6ad0'], bici: ['#e02020', '#1a1a22', '#ffffff'], zapatilla: ['#3ad8d0', '#ff7a1a', '#ffffff'], balon: ['#ffffff', '#1a1a22', '#c4c4d0'], llave: ['#d4d4e2', '#9c9cac', '#ffffff'], sushi: ['#ffffff', '#ff6a3a', '#2e5a2e'], monitor: ['#1a3ac8', '#ffffff', '#36363e'], pintura: ['#ff6a9a', '#6ac0ff', '#ffe060'], esfera: ['#6ac8ff', '#ffffff', '#2a7aff'] }[p.tipo];
+      if (['lata', 'trasto', 'pez', 'cartelLim', 'numeroTel', 'piedra', 'cuarta', 'blabla', 'comida', 'seVende', 'balon', 'llave', 'sushi', 'monitor', 'pintura', 'esfera', 'cerdito', 'tocino', 'marciano', 'insta', 'gafasNat', 'bici', 'zapatilla'].includes(p.tipo)) {
+        const cs = { lata: ['#ffe070', '#ffffff', '#1a6a2a'], trasto: ['#ffffff', '#ffe070', '#c8c8d0'], pez: ['#7ab0c8', '#ffffff', '#3a8ad0'], cartelLim: ['#ffe83a', '#ffffff', '#1a1a10'], numeroTel: ['#ff7ab0', '#ffffff', '#ff3a6a'], piedra: ['#b8b2a4', '#ffffff', '#5a564e'], cuarta: ['#c87a44', '#ffffff', '#7a3e1c'], blabla: ['#ffffff', '#c8c8d0', '#1a1a22'], comida: ['#ffb030', '#ffffff', '#e04a3a'], seVende: ['#e02020', '#ffffff', '#ffd23f'], cerdito: ['#ffa8b4', '#ffffff', '#e07a8a'], tocino: ['#ff9090', '#ffffff', '#a85a2a'], marciano: ['#3aff3a', '#ffffff', '#ff4aff'], insta: ['#ff3a6a', '#ffc83a', '#8a2ad0'], gafasNat: ['#5ab0ff', '#ffffff', '#1a6ad0'], bici: ['#e02020', '#1a1a22', '#ffffff'], zapatilla: ['#3ad8d0', '#ff7a1a', '#ffffff'], balon: ['#ffffff', '#1a1a22', '#c4c4d0'], llave: ['#d4d4e2', '#9c9cac', '#ffffff'], sushi: ['#ffffff', '#ff6a3a', '#2e5a2e'], monitor: ['#1a3ac8', '#ffffff', '#36363e'], pintura: ['#ff6a9a', '#6ac0ff', '#ffe060'], esfera: ['#6ac8ff', '#ffffff', '#2a7aff'] }[p.tipo];
         chispasSueltas(p.x, p.y, cs, p.k > 1 ? 120 : 36, p.k > 1 ? 7 : 4, 2); onda(p.x, p.y, p.k > 1 ? 120 : 44, cs[0], 3, 4);
         if (p.txt) texto(p.txt, p.x, p.y - 26, cs[0], p.k > 1 ? 4 : 2);
         if (p.k > 1) { J.temblor = 20; destello(cs[0], 10); }
@@ -1466,6 +1497,7 @@ function spriteDe(p) {
     case 'cartelLim': return HD.cartelLim();
     case 'numeroTel': return HD.numeroTel();
     case 'piedra': return HD.piedra(p.v);
+    case 'cuarta': return HD.cuarta();
     case 'blabla': return HD.blabla(p.v);
     case 'comida': return HD.comida(p.v);
     case 'seVende': return HD.seVende();
@@ -1473,7 +1505,7 @@ function spriteDe(p) {
   }
   return null;
 }
-const GIRA_90 = ['lata', 'trasto', 'piedra', 'comida', 'zapatilla', 'gafasNat', 'balon', 'llave', 'sushi', 'pintura', 'monitor', 'casco', 'gondolero', 'aceituna', 'bloque', 'fanta', 'verdura', 'garbanzo', 'tocino', 'ajedrez', 'chupito', 'patin', 'pico', 'estrella'];   // giran a cuartos de vuelta
+const GIRA_90 = ['cuarta', 'lata', 'trasto', 'piedra', 'comida', 'zapatilla', 'gafasNat', 'balon', 'llave', 'sushi', 'pintura', 'monitor', 'casco', 'gondolero', 'aceituna', 'bloque', 'fanta', 'verdura', 'garbanzo', 'tocino', 'ajedrez', 'chupito', 'patin', 'pico', 'estrella'];   // giran a cuartos de vuelta
 const MIRA_DIR = ['pez', 'cerdito', 'bici', 'dardo', 'porro', 'coca', 'arcoiris', 'fuego', 'rotulador'];                                         // apuntan hacia donde van
 // Dibuja el proyectil centrado en (x, y), con escala k (para la estela)
 function dibujaProyectilHD(g, p, x, y, k = 1) {
