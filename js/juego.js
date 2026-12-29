@@ -32,7 +32,18 @@ const Desbloqueo = {
   get combates() { try { return +(localStorage.getItem('localitos_combates') || 0); } catch (e) { return 0; } },
   suma() { try { localStorage.setItem('localitos_combates', this.combates + 1); } catch (e) {} },
   faltan(p) { return Math.max(0, (p.desbloqueo || 3) - this.combates); },
-  abierto(p) { return this.forzado || this.faltan(p) === 0; },
+  // los que se abren ganando la carrera (ficha 'carrera': 'cualquiera' o el id con el que hay que ganarla)
+  get carreras() { try { return JSON.parse(localStorage.getItem('localitos_carreras') || '[]'); } catch (e) { return []; } },
+  ganaCarrera(id) { try { const c = this.carreras; if (!c.includes(id)) localStorage.setItem('localitos_carreras', JSON.stringify([...c, id])); } catch (e) {} },
+  abierto(p) {
+    if (this.forzado) return true;
+    if (p.carrera) return p.carrera === 'cualquiera' ? this.carreras.length > 0 : this.carreras.includes(p.carrera);
+    return this.faltan(p) === 0;
+  },
+  pista(p) {   // lo que falta para abrirlo
+    if (p.carrera) { const q = PERSONAJES.find(x => x.id === p.carrera); return p.carrera === 'cualquiera' ? 'GANA LA CARRERA' : `GANA LA CARRERA CON ${q ? q.nombre : '?'}`; }
+    const f = this.faltan(p); return `JUGAD ${f} COMBATE${f === 1 ? '' : 'S'} MÁS`;
+  },
   forzado: false,
 };
 const disponible = i => i < PERSONAJES.length && !PERSONAJES[i].oculto && (!PERSONAJES[i].secreto || Desbloqueo.abierto(PERSONAJES[i]));
@@ -1210,6 +1221,7 @@ function paso() {
       if (J.faseT === 210) {
         if (J.victorias[0] >= 2 || J.victorias[1] >= 2) {
           const antes = PERSONAJES.filter(q => q.secreto && Desbloqueo.abierto(q)); Desbloqueo.suma();
+          if (J.tipo === 'carrera' && J.car && J.victorias[0] >= 2 && Carrera.ultimo) Desbloqueo.ganaCarrera(PERSONAJES[J.sel[0].i].id);
           J.recienDesbloqueado = PERSONAJES.find(q => q.secreto && Desbloqueo.abierto(q) && !antes.includes(q)) || null;
           vaA('final');
           J.frase = pick(J.luch[J.victorias[0] >= 2 ? 0 : 1].p.frases);
@@ -1881,7 +1893,7 @@ function dibujaSeleccion(g) {
   escribe(g, titulo, ANCHO / 2, 8, { esc: 2, col: DEGRADADO.oro, alinea: 'centro', sombra: true });
 
   // rejilla: los normales arriba y, separada, la fila especial
-  const filas = FILAS_NORMALES + Math.ceil(ESPECIALES.length / SEL_COLS), tw = SEL_COLS > 6 ? 24 : 30, th = 36, hueco = 2, sep = 12;
+  const filas = FILAS_NORMALES + Math.ceil(ESPECIALES.length / SEL_COLS), tw = SEL_COLS > 6 ? 24 : 28, th = 36, hueco = 2, sep = 12;
   const gw = SEL_COLS * tw + (SEL_COLS - 1) * hueco, x0 = Math.round((ANCHO - gw) / 2), y0 = 36;
   const pos = i => { const [c, f] = casilla(i); return [Math.round(x0 + c * (tw + hueco)), y0 + f * (th + hueco) + (f >= FILAS_NORMALES ? sep : 0)]; };
   const altoN = FILAS_NORMALES * (th + hueco) - hueco;
@@ -1940,10 +1952,9 @@ function dibujaSeleccion(g) {
       if (izq) g.drawImage(r, rx, py + ph - r.height); else { g.translate(rx + r.width, 0); g.scale(-1, 1); g.drawImage(r, 0, py + ph - r.height); }
       g.restore();
       escribe(g, '?', px + pw / 2, py + 50, { esc: 6, col: '#ffffff55', alinea: 'centro' });
-      const faltan = Desbloqueo.faltan(PERSONAJES[s.i]);
       escribe(g, '¿QUIÉN SERÁ?', tx, py + ph + 10, { esc: 2, col: DEGRADADO.oro, alinea: al, sombra: true });
       escribe(g, 'BLOQUEADO', tx, py + ph + 28, { col: '#ff6a6a', alinea: al });
-      escribe(g, `JUGAD ${faltan} COMBATE${faltan === 1 ? '' : 'S'} MÁS`, tx, py + ph + 40, { col: '#ffe066', alinea: al });
+      escribe(g, Desbloqueo.pista(PERSONAJES[s.i]), tx, py + ph + 40, { col: '#ffe066', alinea: al });
       return;
     }
     if (s.i < PERSONAJES.length) {
@@ -2036,7 +2047,8 @@ function dibujaFinal(g) {
   if (J.tipo === 'carrera' && J.car) {
     const gano = i === 0;
     pie = !gano ? ' PARA REINTENTAR' : Carrera.ultimo ? ' PARA VOLVER AL MENÚ' : ' PARA EL SIGUIENTE COMBATE';
-    const t = !gano ? 'HAS CAÍDO EN LA CARRERA' : Carrera.ultimo ? '¡HAS GANADO LA CARRERA!' : `COMBATE ${J.car.n + 1} SUPERADO`;
+    let t = !gano ? 'HAS CAÍDO EN LA CARRERA' : Carrera.ultimo ? '¡HAS GANADO LA CARRERA!' : `COMBATE ${J.car.n + 1} SUPERADO`;
+    if (gano && Carrera.ultimo && J.recienDesbloqueado && J.frames % 120 >= 60) t = `¡NUEVO LUCHADOR: ${J.recienDesbloqueado.nombre}!`;
     rect(g, 0, 221, ANCHO, 22, '#2a1a08'); rect(g, 0, 221, ANCHO, 2, '#ffd23f'); rect(g, 0, 241, ANCHO, 2, '#ffd23f');
     escribe(g, t, ANCHO / 2, 227, { col: gano ? DEGRADADO.oro : '#ff6a5a', alinea: 'centro', sombra: true });
   }

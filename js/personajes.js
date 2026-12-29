@@ -8,7 +8,7 @@
 //   3. Añade aquí su ficha y en js/poderes.js sus dos poderes
 // =====================================================================
 
-// secreto: true = sale en la fila especial y se desbloquea tras 'desbloqueo' combates terminados
+// secreto: true = sale en la fila especial con candado: se abre tras 'desbloqueo' combates terminados o, si tiene 'carrera', al ganar la carrera ('cualquiera' o con ese personaje)
 // pequeno: true = juega en el equipo de los pequeños en el modo batalla
 // Colores en rampas de [sombra, base, luz]
 const PERSONAJES = [
@@ -84,7 +84,7 @@ const PERSONAJES = [
     tema: 'hielo',
   },
   {
-    id: 'miquel', secreto: true, desbloqueo: 3, nombre: 'MIQUEL DEL POBLE', apodo: 'EL PINTOR',
+    id: 'miquel', nombre: 'MIQUEL DEL POBLE', apodo: 'EL PINTOR',
     escala: 1.0, velocidad: 2.5, salto: 8.0, fuerza: 1.0, rapidez: 0.9,
     nervioso: false, trepa: false,
     ropa: { tipo: 'camiseta', camisa: ['#c8a010', '#f0c820', '#ffe060'], raya: '#e8e8e8', pantalon: ['#3a3a44', '#6a6a76', '#9a9aa8'], piel: ['#c48460', '#eeb088', '#ffd4b0'], zapato: ['#0e0e10', '#2a2a2e'], mangaLarga: true, pantalonLargo: true },
@@ -205,18 +205,18 @@ const PERSONAJES = [
     tema: 'gris',
   },
   {
-    id: 'oskita', nombre: 'OSKITA', apodo: 'EL DEL AFTER',
-    escala: 1.0, velocidad: 2.4, salto: 7.8, fuerza: 1.05, rapidez: 0.9,
+    id: 'agustin', secreto: true, carrera: 'cualquiera', nombre: 'AGUSTÍN', apodo: 'EL DE LENGUA',
+    escala: 1.0, velocidad: 2.1, salto: 7.4, fuerza: 1.1, rapidez: 1.0,
     nervioso: false, trepa: false,
-    ropa: { tipo: 'camiseta', camisa: ['#0e0e12', '#1e1e24', '#2e2e36'], raya: '#e8e8e8', pantalon: ['#1a2a4a', '#2a4070', '#3a5a9a'], piel: ['#c48460', '#eeb088', '#ffd4b0'], zapato: ['#0e0e10', '#2a2a2e'], mangaLarga: false, pantalonLargo: true },
-    especial: 'CUARTAS', super: '¡AFTER!',
-    descripcion: 'TIRA CUARTAS COMO NADIE. CUANDO GRITA ¡AFTER! NO HAY QUIEN LO PARE: TE AGARRA Y TE DA CABEZAZOS DONDE MÁS DUELE.',
-    frases: ['¡AFTER!', '¡AHÍ VA CUARTA!', '¡LA NOCHE ES JOVEN!'],
-    popups: ['¡CUARTAZO!', '¡TOC!', '¡AFTER!', '¡ZAS!', '¡PUM!'],
+    ropa: { tipo: 'camiseta', camisa: ['#c89a10', '#f0c820', '#ffe060'], raya: '#e8e8e8', pantalon: ['#2a1a10', '#4a2e1a', '#6a4428'], piel: ['#c48460', '#eeb088', '#ffd4b0'], zapato: ['#1a0e08', '#3a2010'], mangaLarga: false, pantalonLargo: true },
+    especial: 'TIZAS', super: '¡NEGATIVOS!',
+    descripcion: 'PROFE DE LENGUA Y RELIGIÓN. TIENE PUNTERÍA CON LA TIZA Y, SI TE PORTAS MAL, TE CAE UNA LLUVIA DE NEGATIVOS.',
+    frases: ['¡UN NEGATIVO PARA EL CABALLERETE!', '¡SILENCIO!', '¡ESO SE ESCRIBE CON H!'],
+    popups: ['¡TIZAZO!', '¡-1!', '¡NEGATIVO!', '¡CABALLERETE!', '¡PUM!'],
     tema: 'oro',
   },
   {
-    id: 'ximo', filaEspecial: true, nombre: 'XIMO', apodo: 'EL DE HISTORIA',
+    id: 'ximo', secreto: true, carrera: 'agustin', nombre: 'XIMO', apodo: 'EL DE HISTORIA',
     escala: 1.0, velocidad: 2.3, salto: 7.8, fuerza: 1.0, rapidez: 0.95,
     nervioso: false, trepa: false,
     ropa: { tipo: 'camiseta', camisa: ['#8a8aa8', '#b8b8d0', '#dcdcec'], raya: '#e8e8e8', pantalon: ['#a08a5a', '#c8b080', '#e0cca0'], piel: ['#c48460', '#eeb088', '#ffd4b0'], zapato: ['#3a2010', '#6a3a1a'], mangaLarga: true, pantalonLargo: true },
@@ -227,14 +227,14 @@ const PERSONAJES = [
     tema: 'hielo',
   },
   {
-    id: 'agustin', filaEspecial: true, nombre: 'AGUSTÍN', apodo: 'EL DE LENGUA',
-    escala: 1.0, velocidad: 2.1, salto: 7.4, fuerza: 1.1, rapidez: 1.0,
+    id: 'oskita', secreto: true, carrera: 'ximo', nombre: 'OSKITA', apodo: 'EL DEL AFTER',
+    escala: 1.0, velocidad: 2.4, salto: 7.8, fuerza: 1.05, rapidez: 0.9,
     nervioso: false, trepa: false,
-    ropa: { tipo: 'camiseta', camisa: ['#c89a10', '#f0c820', '#ffe060'], raya: '#e8e8e8', pantalon: ['#2a1a10', '#4a2e1a', '#6a4428'], piel: ['#c48460', '#eeb088', '#ffd4b0'], zapato: ['#1a0e08', '#3a2010'], mangaLarga: false, pantalonLargo: true },
-    especial: 'TIZAS', super: '¡NEGATIVOS!',
-    descripcion: 'PROFE DE LENGUA Y RELIGIÓN. TIENE PUNTERÍA CON LA TIZA Y, SI TE PORTAS MAL, TE CAE UNA LLUVIA DE NEGATIVOS.',
-    frases: ['¡UN NEGATIVO PARA EL CABALLERETE!', '¡SILENCIO!', '¡ESO SE ESCRIBE CON H!'],
-    popups: ['¡TIZAZO!', '¡-1!', '¡NEGATIVO!', '¡CABALLERETE!', '¡PUM!'],
+    ropa: { tipo: 'camiseta', camisa: ['#0e0e12', '#1e1e24', '#2e2e36'], raya: '#e8e8e8', pantalon: ['#1a2a4a', '#2a4070', '#3a5a9a'], piel: ['#c48460', '#eeb088', '#ffd4b0'], zapato: ['#0e0e10', '#2a2a2e'], mangaLarga: false, pantalonLargo: true },
+    especial: 'CUARTAS', super: '¡AFTER!',
+    descripcion: 'TIRA CUARTAS COMO NADIE. CUANDO GRITA ¡AFTER! NO HAY QUIEN LO PARE: TE AGARRA Y TE DA CABEZAZOS DONDE MÁS DUELE.',
+    frases: ['¡AFTER!', '¡AHÍ VA CUARTA!', '¡LA NOCHE ES JOVEN!'],
+    popups: ['¡CUARTAZO!', '¡TOC!', '¡AFTER!', '¡ZAS!', '¡PUM!'],
     tema: 'oro',
   },
   {
@@ -256,5 +256,5 @@ const BLOQUEADOS = ['EL PEZI', 'EL PITI'];
 // Oskita en versión monstruo final (el jefe de la carrera), para poder jugar con él: va en la fila de especiales
 {
   const k = PERSONAJES.findIndex(p => p.id === 'oskita');
-  if (k >= 0) PERSONAJES.splice(k + 1, 0, Object.assign({}, PERSONAJES[k], { monstruo: true, filaEspecial: true, nombre: 'OSKITA MONSTRUO', apodo: 'EL MONSTRUO FINAL' }));
+  if (k >= 0) PERSONAJES.splice(k + 1, 0, Object.assign({}, PERSONAJES[k], { monstruo: true, oculto: true, secreto: false, carrera: null, nombre: 'OSKITA MONSTRUO', apodo: 'EL MONSTRUO FINAL' }));
 }
