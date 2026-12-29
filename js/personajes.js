@@ -205,7 +205,7 @@ const PERSONAJES = [
     tema: 'gris',
   },
   {
-    id: 'oskita', oculto: true, nombre: 'OSKITA', apodo: 'EL DEL AFTER',
+    id: 'oskita', nombre: 'OSKITA', apodo: 'EL DEL AFTER',
     escala: 1.0, velocidad: 2.4, salto: 7.8, fuerza: 1.05, rapidez: 0.9,
     nervioso: false, trepa: false,
     ropa: { tipo: 'camiseta', camisa: ['#0e0e12', '#1e1e24', '#2e2e36'], raya: '#e8e8e8', pantalon: ['#1a2a4a', '#2a4070', '#3a5a9a'], piel: ['#c48460', '#eeb088', '#ffd4b0'], zapato: ['#0e0e10', '#2a2a2e'], mangaLarga: false, pantalonLargo: true },
@@ -230,3 +230,9 @@ const PERSONAJES = [
 
 // Huecos para los amigos que vendrán (salen en la fila especial como "próximamente")
 const BLOQUEADOS = ['EL PEZI', 'EL PITI'];
+
+// Oskita en versión monstruo final (el jefe de la carrera), para poder jugar con él: va en la fila de especiales
+{
+  const k = PERSONAJES.findIndex(p => p.id === 'oskita');
+  if (k >= 0) PERSONAJES.splice(k + 1, 0, Object.assign({}, PERSONAJES[k], { monstruo: true, filaEspecial: true, nombre: 'OSKITA MONSTRUO', apodo: 'EL MONSTRUO FINAL' }));
+}

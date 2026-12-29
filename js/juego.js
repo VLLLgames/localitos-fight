@@ -16,8 +16,8 @@ const OPC_CARRERA = () => OPCIONES() - 1;
 const SEL_COLS = 6;
 // Rejilla de elegir: los normales arriba y una fila especial abajo (los secretos y los que vendrán).
 // s.i sigue siendo el índice en PERSONAJES; los huecos de "próximamente" van detrás (PERSONAJES.length + k)
-const NORMALES = PERSONAJES.map((p, i) => i).filter(i => !PERSONAJES[i].secreto && !PERSONAJES[i].oculto);   // los ocultos (Oskita) solo salen en la carrera
-const ESPECIALES = [...PERSONAJES.map((p, i) => i).filter(i => PERSONAJES[i].secreto && !PERSONAJES[i].oculto), ...BLOQUEADOS.map((n, k) => PERSONAJES.length + k)];
+const NORMALES = PERSONAJES.map((p, i) => i).filter(i => !PERSONAJES[i].secreto && !PERSONAJES[i].oculto && !PERSONAJES[i].filaEspecial);
+const ESPECIALES = [...PERSONAJES.map((p, i) => i).filter(i => (PERSONAJES[i].secreto || PERSONAJES[i].filaEspecial) && !PERSONAJES[i].oculto), ...BLOQUEADOS.map((n, k) => PERSONAJES.length + k)];
 const ORDEN_SEL = [...NORMALES, ...ESPECIALES];
 const FILAS_NORMALES = Math.ceil(NORMALES.length / SEL_COLS);
 function casilla(i) {   // [columna (puede ser fraccionaria para centrar), fila]
@@ -43,9 +43,9 @@ const Carrera = {
   FINAL: ['miquel', 'poti', 'oskita'],
   empieza() {
     const yo = PERSONAJES[J.sel[0].i].id;
-    const resto = PERSONAJES.map((p, i) => i).filter(i => !PERSONAJES[i].secreto && !PERSONAJES[i].oculto && PERSONAJES[i].id !== yo);
+    const resto = PERSONAJES.map((p, i) => i).filter(i => !PERSONAJES[i].secreto && !PERSONAJES[i].oculto && !PERSONAJES[i].monstruo && !this.FINAL.includes(PERSONAJES[i].id) && PERSONAJES[i].id !== yo);
     for (let k = resto.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [resto[k], resto[j]] = [resto[j], resto[k]]; }
-    const fin = this.FINAL.filter(id => id !== yo).map(id => PERSONAJES.findIndex(p => p.id === id)).filter(i => i >= 0);
+    const fin = this.FINAL.filter(id => id !== yo || id === 'oskita').map(id => PERSONAJES.findIndex(p => p.id === id && !p.monstruo)).filter(i => i >= 0);
     J.car = { lista: [...resto, ...fin], n: 0, esc: -1 };
     this.siguiente();
   },
@@ -1031,7 +1031,8 @@ class CPU {
 //  Flujo de la partida
 // ---------------------------------------------------------------------
 function empiezaPartida() {
-  const p0 = PERSONAJES[J.sel[0].i], p1 = Carrera.jefe() ? Carrera.monstruo(PERSONAJES[J.sel[1].i]) : PERSONAJES[J.sel[1].i];
+  const comoMonstruo = p => (p.monstruo ? Carrera.monstruo(p) : p);   // Oskita monstruo elegido en la selección
+  const p0 = comoMonstruo(PERSONAJES[J.sel[0].i]), p1 = Carrera.jefe() ? Carrera.monstruo(PERSONAJES[J.sel[1].i]) : comoMonstruo(PERSONAJES[J.sel[1].i]);
   J.luch = [new Luchador(p0, 0, J.demo === 'pelea' || J.auto), new Luchador(p1, 1, J.modo === 1)];
   J.victorias = [0, 0]; J.ronda = 1; J.cristales = 0; J.cristalRoto = false; J.persianaAviso = false;
   Escenario.avance = 0;   // Ribarroja empieza con la hiedra entera
@@ -1806,6 +1807,8 @@ function dibujaSeleccion(g) {
     const vale = disponible(i), esP = i < PERSONAJES.length;
     rect(g, x - 1, y - 1, tw + 2, th + 2, CONTORNO);
     rect(g, x, y, tw, th, vale ? (elegido ? '#3a3a7a' : '#2a2a5a') : '#1a1a2a');
+    const monstruo = i < PERSONAJES.length && PERSONAJES[i].monstruo;
+    if (monstruo) rect(g, x, y, tw, th, elegido ? '#8a1a2a' : '#6a0e1a');   // Oskita monstruo: casilla roja
     for (let yy = y; yy < y + th; yy += 4) rect(g, x, yy, tw, 1, vale ? '#30306a' : '#1e1e30');
     if (esP) {
       const c = vale ? caraCanvas(PERSONAJES[i].id, 'juego') : sombraDe(caraCanvas(PERSONAJES[i].id, 'juego'));
@@ -1813,6 +1816,7 @@ function dibujaSeleccion(g) {
       g.drawImage(c, x + Math.floor((tw - c.width) / 2), y + th - c.height + 2);
       g.restore();
       if (!vale) candado(g, x + tw - 11, y + 3);
+      if (monstruo) { g.save(); g.globalAlpha = 0.28 + 0.1 * Math.sin(J.frames * 0.15); rect(g, x, y, tw, th, '#ff2a3a'); g.restore(); }
     } else escribe(g, '?', x + tw / 2, y + 14, { esc: 2, col: '#4a4a6a', alinea: 'centro' });
   }
   // cursores (1P azul, 2P rosa; si coinciden, uno por fuera del otro)
