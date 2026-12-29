@@ -25,8 +25,8 @@ const PODERES = {
     super(f) {
       const r = rivalDe(f), cx = Math.max(90, Math.min(MUNDO - 90, r.x)) - 52;
       let orden = 0;
-      for (let fila = 0; fila < 3; fila++) for (let col = 0; col < 5; col++)
-        J.proj.push({ tipo: 'marciano', v: fila, duenyo: f, cx, col, fila, by: 40 + fila * 22, orden: orden++, x: cx + col * 26, y: -100, vx: 0, vy: 0, g: 0, r: 10, dmg: 2, stun: 12, emp: 1, txt: '¡PIU!' });
+      for (let fila = 0; fila < 3; fila++) for (let col = 0; col < 4; col++)   // 12 marcianitos, flojitos: el súper quitaba demasiado
+        J.proj.push({ tipo: 'marciano', v: fila, duenyo: f, cx: cx + 13, col, fila, by: 40 + fila * 22, orden: orden++, x: cx + 13 + col * 26, y: -100, vx: 0, vy: 0, g: 0, r: 10, dmg: 1.4, stun: 8, emp: 1, txt: '¡PIU!' });
       texto('¡INVASIÓN MARCIANA!', f.x, f.y - 140, '#3aff3a', 3); destello('#3aff3a', 6);
     },
   },
