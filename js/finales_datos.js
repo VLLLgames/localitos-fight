@@ -281,10 +281,10 @@ const FINALES_DATOS = {
    ]
   },
   {
-   "txt": "AHORA ARREGLA LOS ORDENADORES DE TODO EL PUEBLO HACIENDO PESAS CON ELLOS.",
+   "txt": "AHORA ARREGLA LOS ORDENADORES DE TODA LA CIUDAD A HOSTIAS. Y FUNCIONAN.",
    "son": [
-    "fuerte",
     "",
+    "fuerte",
     "fuerte",
     "ok"
    ]
@@ -310,12 +310,12 @@ const FINALES_DATOS = {
    ]
   },
   {
-   "txt": "MONTÓ LA FIESTA MÁS GRANDE DE LA CIUDAD. Y CUANDO LLEGÓ LA CUENTA, SACÓ DE LA MOCHILA UN COFRE DEL TESORO: ¡ESTA LA PAGO YO!",
+   "txt": "MONTÓ LA FIESTA MÁS GRANDE DE LA CIUDAD. CUANDO LLEGÓ LA CUENTA, METIÓ LA MANO EN LA MOCHILA CON MUCHA CALMA... Y SACÓ SU RESPUESTA.",
    "son": [
     "ok",
     "",
-    "voz",
-    "aire"
+    "",
+    "voz"
    ]
   }
  ],
@@ -397,12 +397,12 @@ const FINALES_DATOS = {
    ]
   },
   {
-   "txt": "AL DÍA SIGUIENTE SONÓ EL MÓVIL. ¡POR FIN UNA CITA! ERA EL PORTERO DE LA DISCOTECA. ESA NOCHE BAILARON HASTA LAS SEIS.",
+   "txt": "AL DÍA SIGUIENTE EL MÓVIL NO DEJÓ DE SONAR. NI UN MINUTO. NO PUDO VOLVER A DORMIR.",
    "son": [
     "",
     "menu",
-    "bloqueo",
-    ""
+    "menu",
+    "voz"
    ]
   }
  ],
@@ -455,12 +455,12 @@ const FINALES_DATOS = {
    ]
   },
   {
-   "txt": "EL PLATO ESTRELLA ERA LA TORTILLA GIGANTE. NADIE SABE DE DÓNDE SACA LOS HUEVOS.",
+   "txt": "UN DÍA UN CLIENTE PIDIÓ EL POLLO MÁS GRANDE DE LA CASA. Y EDGAR TODAVÍA LLEVABA PUESTO EL DISFRAZ.",
    "son": [
-    "",
     "voz",
-    "boom",
-    "ok"
+    "",
+    "aire",
+    "aire"
    ]
   }
  ],
@@ -495,21 +495,21 @@ const FINALES_DATOS = {
  ],
  "agustin": [
   {
-   "txt": "AGUSTÍN SALIÓ A CELEBRARLO POR LA CIUDAD. PERO VIO UN CARTEL Y NO PUDO EVITARLO.",
+   "txt": "AGUSTÍN SALIÓ A CELEBRARLO POR LA CIUDAD... CON SU LIBRETA DE NEGATIVOS.",
    "son": [
     "",
-    "bloqueo",
-    "menu",
-    "aire"
+    "",
+    "golpe",
+    "voz"
    ]
   },
   {
-   "txt": "CORRIGIÓ TODOS LOS CARTELES, LOS MENÚS Y LOS GRAFITIS. ¡ESO SE ESCRIBE CON H!",
+   "txt": "UN NEGATIVO AL CONDUCTOR DEL AUTOBÚS. OTRO AL CAMARERO. OTRO A UNA PALOMA. Y DOS AL QUE SE COLÓ EN LA PANADERÍA.",
    "son": [
-    "aire",
-    "aire",
     "golpe",
-    "super"
+    "golpe",
+    "golpe",
+    "fuerte"
    ]
   },
   {
