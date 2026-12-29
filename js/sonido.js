@@ -73,6 +73,14 @@ const TEMAS = {
           'A2 - - - A2 - - -  G2 - - - G2 - - -  F2 - - - F2 - - -  E2 - - - E2 - G#2 -',
     bateria: 'k . h . s . h .',
   },
+  final: {   // los finales del modo historia: épica, con fanfarria y redoble
+    bpm: 132,
+    lead: 'A4 - - E5 - - A5 -  G5 - F5 - E5 - D5 -  C5 - - D5 - - E5 -  E5 - - - - - . .  ' +
+          'F5 - - E5 - - D5 -  C5 - D5 - E5 - G5 -  A5 - - G5 - - E5 -  A5 - - - - - . .',
+    bajo: 'A2 A2 A3 A2 A2 A2 A3 A2  F2 F2 F3 F2 F2 F2 F3 F2  C3 C3 C2 C3 C3 C3 C2 C3  E2 E2 E3 E2 E2 E2 E3 E2  ' +
+          'D2 D2 D3 D2 D2 D2 D3 D2  F2 F2 F3 F2 G2 G2 G3 G2  A2 A2 A3 A2 E2 E2 E3 E2  A2 A2 A3 A2 A2 - - -',
+    bateria: 'k . s . k k s k',
+  },
   victoria: {
     bpm: 140, unaVez: true,
     lead: 'E5 E5 E5 - C5 - D5 - E5 - D5 E5 - - - - A5 - - - - - - - . . . .',

@@ -608,6 +608,16 @@ const HD = (() => {
     g.clearRect(31, 5, 9, 6); rect(g, 2, 5, 4, 7, '#c02020');
     contorno(c);
   });
+  // Pala de pádel de Moya: cabeza redonda agujereada, marco de color y mango con cinta
+  const pala = (v = 0) => hecho('pala' + v, 44, 24, (g, w, h, c) => {
+    const col = [['#0a3a6a', '#1a6ad0', '#4ab0ff', '#b0e4ff'], ['#6a0a2a', '#c01a4a', '#ff4a7a', '#ffb0c8']][v % 2];
+    volumen(g, w, h, t => elip(t, 15, 12, 14, 11), col, { brillo: '#ffffff', borde: false });
+    volumen(g, w, h, t => elip(t, 15, 12, 11.5, 8.5), ['#1a1a22', '#2a2a36', '#3e3e4e', '#5a5a6e'], { borde: false });
+    for (let y = 7; y <= 17; y += 3) for (let x = 8 + (y % 2); x <= 22; x += 3) if (((x - 15) / 10) ** 2 + ((y - 12) / 7) ** 2 < 1) rect(g, x, y, 1, 1, '#0a0a10');
+    volumen(g, w, h, t => t.fillRect(28, 10, 15, 5), ['#1a1a1a', '#3a3a3a', '#5a5a5a'], { cilH: true, borde: false });
+    for (let x = 30; x < 43; x += 3) rect(g, x, 10, 1, 5, '#e8e8e8');
+    contorno(c);
+  });
   // Ascensor (cabina con puertas y su cartel)
   const ascensor = () => hecho('ascensor', 70, 96, (g, w, h, c) => {
     volumen(g, w, h, t => t.fillRect(2, 8, 66, 86), GRIS, { redondez: 0.15, borde: false });
@@ -927,7 +937,7 @@ const HD = (() => {
 
   const esferaGrande = () => esfera(3.2);
 
-  return { tiza, menosuno, pupitre, cuarta, lata, trasto, pez, escopeta, perdigon, cartelLim, numeroTel, piedra, farola, blabla, patrulla, comida, pollo, seVende, botellin,
+  return { pala, tiza, menosuno, pupitre, cuarta, lata, trasto, pez, escopeta, perdigon, cartelLim, numeroTel, piedra, farola, blabla, patrulla, comida, pollo, seVende, botellin,
     cerdito, marciano, insta, gafasNat, bici, zapatilla, esferaGrande, balon, llave, ascensor, sushi, demolicion, esfera, pintura, rodillo, camion, monitor, pesa, casco, moto, gondolero, arcoiris, rotulador, bolaFuegoHD, formula1, caja, aceituna, bloque, tnt, olla, garbanzo, tocino, ajedrez, trompetilla, fanta, marisco, chupito, culo, nota, ampli, cerbatana, dardo, paella, verdura, coca, manchaChoco, porro, alfombra,
     patin, radio, notaColor, estrella, bolaDisco, pico };
 })();

@@ -31,10 +31,10 @@ const PODERES = {
     },
   },
   moya: {
-    // Llave inglesa que vuela dando vueltas
+    // Palas de pádel: dos, una detrás de otra, dando vueltas
     especial(f) {
-      J.proj.push({ tipo: 'llave', duenyo: f, x: f.x + f.mira * 22, y: f.y - 80 * f.s, vx: f.mira * 6, vy: -1, g: 0.04, r: 14, dmg: 8, stun: 20, txt: '¡CLONK!' });
-      texto('¡AJUSTE RÁPIDO!', f.x, f.y - 136 * f.s, '#d4d4e2', 2);
+      for (let i = 0; i < 2; i++) J.proj.push({ tipo: 'pala', v: i, duenyo: f, x: f.x + f.mira * 22, y: f.y - (84 - i * 16) * f.s, vx: f.mira * 6.4, vy: -1.2 + i * 0.5, g: 0.04, r: 14, dmg: 4.5, stun: 14, retraso: i * 9, txt: '¡PLAS!' });
+      texto('¡BANDEJA!', f.x, f.y - 136 * f.s, '#d4d4e2', 2);
     },
     // Ascensor averiado: le cae un ascensor entero encima
     super(f) { J.proj.push({ tipo: 'cae', sprite: 'ascensor', duenyo: f, x: rivalDe(f).x, y: -80, vx: 0, vy: 1, g: 0.3, r: 40, dmg: 26, txt: '¡PLANTA BAJA!', cols: ['#9c9cac', '#ff3a3a', '#ffffff'] }); texto('¡ASCENSOR AVERIADO!', f.x, f.y - 140, '#ff3a3a', 3); },

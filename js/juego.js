@@ -41,7 +41,7 @@ const Desbloqueo = {
     return this.faltan(p) === 0;
   },
   pista(p) {   // lo que falta para abrirlo
-    if (p.carrera) { const q = PERSONAJES.find(x => x.id === p.carrera); return p.carrera === 'cualquiera' ? 'GANA LA CARRERA' : `GANA LA CARRERA CON ${q ? q.nombre : '?'}`; }
+    if (p.carrera) { const q = PERSONAJES.find(x => x.id === p.carrera); return p.carrera === 'cualquiera' ? 'GANA EL MODO HISTORIA' : `GANA LA HISTORIA CON ${q ? q.nombre : '?'}`; }
     const f = this.faltan(p); return `JUGAD ${f} COMBATE${f === 1 ? '' : 'S'} MÁS`;
   },
   forzado: false,
@@ -72,7 +72,7 @@ const Carrera = {
   // tras la pantalla final: si ha ganado, al siguiente; si ha perdido, otra vez el mismo
   tras() {
     const gano = J.victorias[0] >= 2;
-    if (gano && this.ultimo) { J.car = null; J.tipo = 'libre'; vaA('titulo'); return; }
+    if (gano && this.ultimo) { const id = PERSONAJES[J.sel[0].i].id; J.car = null; J.tipo = 'libre'; Epilogo.empieza(id); vaA('epilogo'); return; }   // el final del luchador
     if (gano) J.car.n++;
     this.siguiente();
   },
@@ -1002,8 +1002,8 @@ function actualizaProyectiles() {
       if (p.tipo === 'arcoiris') { chispasSueltas(p.x, p.y, ['#ff3a3a', '#ffe03a', '#3ad060', '#3a9aff', '#8a4aff', '#ffffff'], 40, 4, 2); texto('¡ARCOÍRIS!', p.x, p.y - 24, '#ffe03a', 2); }
       if (p.tipo === 'rotulador') { const cs = [['#d02a3a', '#ff6a7a'], ['#2a6ad0', '#6aa0ff'], ['#2aa04a', '#6ad080'], ['#e0a020', '#ffd060']][p.color % 4]; chispasSueltas(p.x, p.y, [...cs, '#ffffff'], 20, 3, 2); texto('¡ÑAC!', p.x, p.y - 20, cs[1], 2); }
       if (p.tipo === 'fuego') { bolaFuego(p.x, p.y, 22, 0); chispasSueltas(p.x, p.y, ['#ff4a00', '#ff9a00', '#ffe050'], 30, 4, 2); }
-      if (['lata', 'trasto', 'pez', 'cartelLim', 'numeroTel', 'piedra', 'cuarta', 'pupitre', 'tiza', 'blabla', 'comida', 'seVende', 'balon', 'llave', 'sushi', 'monitor', 'pintura', 'esfera', 'cerdito', 'tocino', 'marciano', 'insta', 'gafasNat', 'bici', 'zapatilla'].includes(p.tipo)) {
-        const cs = { lata: ['#ffe070', '#ffffff', '#1a6a2a'], trasto: ['#ffffff', '#ffe070', '#c8c8d0'], pez: ['#7ab0c8', '#ffffff', '#3a8ad0'], cartelLim: ['#ffe83a', '#ffffff', '#1a1a10'], numeroTel: ['#ff7ab0', '#ffffff', '#ff3a6a'], piedra: ['#b8b2a4', '#ffffff', '#5a564e'], cuarta: ['#c87a44', '#ffffff', '#7a3e1c'], pupitre: ['#5aa86a', '#ffffff', '#9c9cac'], tiza: ['#ffffff', '#f0f0f0', '#c8c8d0'], blabla: ['#ffffff', '#c8c8d0', '#1a1a22'], comida: ['#ffb030', '#ffffff', '#e04a3a'], seVende: ['#e02020', '#ffffff', '#ffd23f'], cerdito: ['#ffa8b4', '#ffffff', '#e07a8a'], tocino: ['#ff9090', '#ffffff', '#a85a2a'], marciano: ['#3aff3a', '#ffffff', '#ff4aff'], insta: ['#ff3a6a', '#ffc83a', '#8a2ad0'], gafasNat: ['#5ab0ff', '#ffffff', '#1a6ad0'], bici: ['#e02020', '#1a1a22', '#ffffff'], zapatilla: ['#3ad8d0', '#ff7a1a', '#ffffff'], balon: ['#ffffff', '#1a1a22', '#c4c4d0'], llave: ['#d4d4e2', '#9c9cac', '#ffffff'], sushi: ['#ffffff', '#ff6a3a', '#2e5a2e'], monitor: ['#1a3ac8', '#ffffff', '#36363e'], pintura: ['#ff6a9a', '#6ac0ff', '#ffe060'], esfera: ['#6ac8ff', '#ffffff', '#2a7aff'] }[p.tipo];
+      if (['lata', 'trasto', 'pez', 'cartelLim', 'numeroTel', 'piedra', 'cuarta', 'pupitre', 'tiza', 'blabla', 'comida', 'seVende', 'balon', 'llave', 'pala', 'sushi', 'monitor', 'pintura', 'esfera', 'cerdito', 'tocino', 'marciano', 'insta', 'gafasNat', 'bici', 'zapatilla'].includes(p.tipo)) {
+        const cs = { lata: ['#ffe070', '#ffffff', '#1a6a2a'], trasto: ['#ffffff', '#ffe070', '#c8c8d0'], pez: ['#7ab0c8', '#ffffff', '#3a8ad0'], cartelLim: ['#ffe83a', '#ffffff', '#1a1a10'], numeroTel: ['#ff7ab0', '#ffffff', '#ff3a6a'], piedra: ['#b8b2a4', '#ffffff', '#5a564e'], cuarta: ['#c87a44', '#ffffff', '#7a3e1c'], pala: ['#4ad0ff', '#ffffff', '#1a1a22'], pupitre: ['#5aa86a', '#ffffff', '#9c9cac'], tiza: ['#ffffff', '#f0f0f0', '#c8c8d0'], blabla: ['#ffffff', '#c8c8d0', '#1a1a22'], comida: ['#ffb030', '#ffffff', '#e04a3a'], seVende: ['#e02020', '#ffffff', '#ffd23f'], cerdito: ['#ffa8b4', '#ffffff', '#e07a8a'], tocino: ['#ff9090', '#ffffff', '#a85a2a'], marciano: ['#3aff3a', '#ffffff', '#ff4aff'], insta: ['#ff3a6a', '#ffc83a', '#8a2ad0'], gafasNat: ['#5ab0ff', '#ffffff', '#1a6ad0'], bici: ['#e02020', '#1a1a22', '#ffffff'], zapatilla: ['#3ad8d0', '#ff7a1a', '#ffffff'], balon: ['#ffffff', '#1a1a22', '#c4c4d0'], llave: ['#d4d4e2', '#9c9cac', '#ffffff'], sushi: ['#ffffff', '#ff6a3a', '#2e5a2e'], monitor: ['#1a3ac8', '#ffffff', '#36363e'], pintura: ['#ff6a9a', '#6ac0ff', '#ffe060'], esfera: ['#6ac8ff', '#ffffff', '#2a7aff'] }[p.tipo];
         chispasSueltas(p.x, p.y, cs, p.k > 1 ? 120 : 36, p.k > 1 ? 7 : 4, 2); onda(p.x, p.y, p.k > 1 ? 120 : 44, cs[0], 3, 4);
         if (p.txt) texto(p.txt, p.x, p.y - 26, cs[0], p.k > 1 ? 4 : 2);
         if (p.k > 1) { J.temblor = 20; destello(cs[0], 10); }
@@ -1221,7 +1221,7 @@ function paso() {
       if (J.faseT === 210) {
         if (J.victorias[0] >= 2 || J.victorias[1] >= 2) {
           const antes = PERSONAJES.filter(q => q.secreto && Desbloqueo.abierto(q)); Desbloqueo.suma();
-          if (J.tipo === 'carrera' && J.car && J.victorias[0] >= 2 && Carrera.ultimo) Desbloqueo.ganaCarrera(PERSONAJES[J.sel[0].i].id);
+          if (J.tipo === 'carrera' && J.car && J.victorias[0] >= 2 && Carrera.ultimo) { Desbloqueo.ganaCarrera(PERSONAJES[J.sel[0].i].id); Epilogo.carga(PERSONAJES[J.sel[0].i].id); }
           J.recienDesbloqueado = PERSONAJES.find(q => q.secreto && Desbloqueo.abierto(q) && !antes.includes(q)) || null;
           vaA('final');
           J.frase = pick(J.luch[J.victorias[0] >= 2 ? 0 : 1].p.frases);
@@ -1229,6 +1229,7 @@ function paso() {
         } else { J.ronda++; empiezaRonda(); }
       }
       break;
+    case 'epilogo': if (Epilogo.paso(confirmar(), pulsadas.has('Escape') || pulsadas.has('Backspace'))) { J.menuSel = 0; vaA('titulo'); } break;
     case 'final':
       J.luch.forEach(l => l.actualiza(NADA, rivalDe(l)));
       if (J.tipo === 'carrera' && J.faseT > 60 && pulsadas.has('Escape')) { J.car = null; J.tipo = 'libre'; vaA('titulo'); break; }
@@ -1617,6 +1618,7 @@ function spriteDe(p) {
     case 'casco': return HD.casco();
     case 'balon': return HD.balon(p.k || 1);
     case 'llave': return HD.llave();
+    case 'pala': return HD.pala(p.v);
     case 'sushi': return HD.sushi(p.color);
     case 'esfera': return HD.esfera(p.k || 1);
     case 'pintura': return HD.pintura(p.color);
@@ -1645,7 +1647,7 @@ function spriteDe(p) {
   }
   return null;
 }
-const GIRA_90 = ['cuarta', 'lata', 'trasto', 'piedra', 'comida', 'zapatilla', 'gafasNat', 'balon', 'llave', 'sushi', 'pintura', 'monitor', 'casco', 'gondolero', 'aceituna', 'bloque', 'fanta', 'verdura', 'garbanzo', 'tocino', 'ajedrez', 'chupito', 'patin', 'pico', 'estrella'];   // giran a cuartos de vuelta
+const GIRA_90 = ['pala', 'cuarta', 'lata', 'trasto', 'piedra', 'comida', 'zapatilla', 'gafasNat', 'balon', 'llave', 'sushi', 'pintura', 'monitor', 'casco', 'gondolero', 'aceituna', 'bloque', 'fanta', 'verdura', 'garbanzo', 'tocino', 'ajedrez', 'chupito', 'patin', 'pico', 'estrella'];   // giran a cuartos de vuelta
 const MIRA_DIR = ['pez', 'cerdito', 'bici', 'dardo', 'porro', 'coca', 'arcoiris', 'fuego', 'rotulador'];                                         // apuntan hacia donde van
 // Dibuja el proyectil centrado en (x, y), con escala k (para la estela)
 function dibujaProyectilHD(g, p, x, y, k = 1) {
@@ -1855,7 +1857,7 @@ function dibujaTitulo(g) {
   escribe(g, 'LUCHA LIBRE', ANCHO / 2, 122, { col: '#ff9f1c', alinea: 'centro' });
   if (HAY_BATALLA) escribe(g, 'BATALLA: PEQUEÑOS CONTRA MAYORES', ANCHO / 2, 166, { col: '#ff9f1c', alinea: 'centro' });
   const yCar = HAY_BATALLA ? 214 : 166;
-  escribe(g, 'CARRERA: CONTRA TODOS', ANCHO / 2, yCar, { col: '#ff9f1c', alinea: 'centro' });
+  escribe(g, 'HISTORIA: CONTRA TODOS', ANCHO / 2, yCar, { col: '#ff9f1c', alinea: 'centro' });
   [...['1 JUGADOR', '2 JUGADORES', '1 JUGADOR', '2 JUGADORES'].slice(0, OPCIONES() - 1), '1 JUGADOR'].forEach((t, i) => {
     const sel = J.menuSel === i, y = i === OPC_CARRERA() ? yCar + 12 : 134 + i * 14 + (i >= 2 ? 16 : 0);
     escribe(g, t, ANCHO / 2, y, { col: sel ? '#ffffff' : '#7a7a9a', alinea: 'centro' });
@@ -2024,7 +2026,7 @@ function dibujaVS(g) {
   escribe(g, 'VS', ANCHO / 2, 100 - e * 3, { esc: e, col: DEGRADADO.oro, alinea: 'centro', sombra: true });
   if (J.tipo === 'carrera' && J.car) {
     if (Carrera.jefe()) { if (J.frames % 20 < 14) escribe(g, '¡UN MONSTRUO SE ACERCA!', ANCHO / 2, 30, { esc: 2, col: '#ff3a3a', alinea: 'centro', sombra: true }); }
-    else escribe(g, `CARRERA · COMBATE ${J.car.n + 1}`, ANCHO / 2, 30, { col: '#ffe066', alinea: 'centro', sombra: true });
+    else escribe(g, `HISTORIA · COMBATE ${J.car.n + 1}`, ANCHO / 2, 30, { col: '#ffe066', alinea: 'centro', sombra: true });
   }
 }
 
@@ -2047,7 +2049,7 @@ function dibujaFinal(g) {
   if (J.tipo === 'carrera' && J.car) {
     const gano = i === 0;
     pie = !gano ? ' PARA REINTENTAR' : Carrera.ultimo ? ' PARA VOLVER AL MENÚ' : ' PARA EL SIGUIENTE COMBATE';
-    let t = !gano ? 'HAS CAÍDO EN LA CARRERA' : Carrera.ultimo ? '¡HAS GANADO LA CARRERA!' : `COMBATE ${J.car.n + 1} SUPERADO`;
+    let t = !gano ? 'HAS CAÍDO EN EL MODO HISTORIA' : Carrera.ultimo ? '¡HAS COMPLETADO LA HISTORIA!' : `COMBATE ${J.car.n + 1} SUPERADO`;
     if (gano && Carrera.ultimo && J.recienDesbloqueado && J.frames % 120 >= 60) t = `¡NUEVO LUCHADOR: ${J.recienDesbloqueado.nombre}!`;
     rect(g, 0, 221, ANCHO, 22, '#2a1a08'); rect(g, 0, 221, ANCHO, 2, '#ffd23f'); rect(g, 0, 241, ANCHO, 2, '#ffd23f');
     escribe(g, t, ANCHO / 2, 227, { col: gano ? DEGRADADO.oro : '#ff6a5a', alinea: 'centro', sombra: true });
@@ -2063,6 +2065,7 @@ function dibuja() {
     case 'escenario': dibujaEscenario(ctx); break;
     case 'vs': dibujaVS(ctx); break;
     case 'final': dibujaFinal(ctx); break;
+    case 'epilogo': Epilogo.dibuja(ctx); break;
     case 'equipo': dibujaEquipo(ctx); break;
     case 'batalla': dibujaBatalla(ctx); break;
     case 'finBatalla': dibujaFinBatalla(ctx); break;
@@ -2099,6 +2102,7 @@ if (J.demo === 'pelea') { empiezaPartida();
   if (params.get('fatal')) { J.victorias = [1, 1]; J.luch.forEach(l => { if (FATAL_DATOS[l.p.id]) l.vida = l.vidaRoja = 1; }); } if (params.get('lleno')) J.luch.forEach((l, i) => { if (params.get('lleno') !== '2' || i === 0) l.energia = 100; }); }
 else if (J.demo === 'select') vaA('select');
 else if (J.demo === 'vs') vaA('vs');
+else if (J.demo === 'epilogo') { Epilogo.empieza(PERSONAJES[J.sel[0].i].id); vaA('epilogo'); }   // solo para pruebas
 else if (J.demo === 'escenario') vaA('escenario');
 else if (J.demo === 'batalla') { Batalla.inicia(+(params.get('modo') || 1)); if (params.get('equipo')) J.bat.ladoPeq = +params.get('equipo'); if (J.modo === 1 && !params.get('verEquipo')) vaA('batalla'); }   // solo para pruebas
 if (params.get('avance')) Escenario.avance = +params.get('avance');   // solo para pruebas
